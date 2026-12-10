@@ -14,7 +14,8 @@ ADMIN USER jane_admin
 IDENTIFIED BY "Jane";
 
 -- Open the new PDB
-ALTER PLUGGABLE DATABASE tue_20251sen127_jane_bean_db OPEN;
+ALTER PLUGGABLE DATABASE b_20251sen127_jane_bean_db OPEN;
 
 -- Save its open state
-ALTER PLUGGABLE DATABASE tue_20251sen127_jane_bean_db SAVE STATE;
+ALTER PLUGGABLE DATABASE b_20251sen127_jane_bean_db SAVE STATE;
+
