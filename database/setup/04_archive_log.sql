@@ -11,7 +11,7 @@
 -- Connect as SYSDBA
 CONNECT / AS SYSDBA
 
--- Check the current archive log mode
+-- Check the archive log mode before configuration
 ARCHIVE LOG LIST;
 
 SELECT LOG_MODE
@@ -26,15 +26,16 @@ Therefore, archive logging cannot be enabled for only one PDB.
 Changing this setting requires SYSDBA privileges and restarting the CDB.
 */
 
--- Enable ARCHIVELOG mode
--- LOCAL INSTALLATION ONLY.
--- Do not execute on a shared lab server.
+-- Enable ARCHIVELOG mode on the local installation
+-- The following commands were executed successfully.
 
--- SHUTDOWN IMMEDIATE;
--- STARTUP MOUNT;
--- ALTER DATABASE ARCHIVELOG;
--- ALTER DATABASE OPEN;
+SHUTDOWN IMMEDIATE;
+STARTUP MOUNT;
+ALTER DATABASE ARCHIVELOG;
+ALTER DATABASE OPEN;
 
--- Verify archive logging after enabling
--- ARCHIVE LOG LIST;
--- SELECT LOG_MODE FROM V$DATABASE;
+-- Verify the final archive log mode
+ARCHIVE LOG LIST;
+
+SELECT LOG_MODE
+FROM V$DATABASE;
