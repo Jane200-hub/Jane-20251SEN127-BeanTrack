@@ -1,234 +1,235 @@
-# BeanTrack – Data Dictionary
+# BeanTrack – Physical Data Dictionary
+
+**Student:** Kacyeye Igihozo Jane  
+**Student ID:** 20251SEN127  
+**Group:** B  
+**Project:** BeanTrack – Smart Cafe Operations and Inventory Management System  
+**Phase:** IV – Part A, Task 2
+
+---
 
 ## 1. Introduction
 
-This document describes the logical data dictionary for BeanTrack, a Smart Cafe Operations and Inventory Management System.
+This document defines the physical database design for BeanTrack. It extends the Phase II logical data dictionary by specifying Oracle data types, column sizes, primary keys, foreign keys, unique constraints, check constraints, default values and deletion rules.
 
-It identifies the main database tables, their attributes, primary keys, foreign keys, and relationships. The design supports sales recording, menu management, ingredient tracking, purchasing, supplier management, waste recording, and inventory forecasting.
+The database contains 13 related tables. The design supports menu management, sales, inventory tracking, recipes, suppliers, purchasing, stock movements and waste recording.
 
-The data dictionary represents the logical database design. Oracle-specific data types and column sizes will be defined during the physical database design phase.
+The tables will be created in the `BEAN_DATA` tablespace, with indexes stored in `BEAN_IDX`.
 
-## 2. Database Tables
+## 2. General design decisions
 
-The BeanTrack database consists of 13 tables.
+1. Surrogate numeric primary keys are used for most tables to provide stable identifiers.
+2. `RECIPES` and `SUPPLIER_ITEMS` use composite primary keys because each record represents a unique relationship between two entities.
+3. Monetary amounts use `NUMBER(12,2)`.
+4. Inventory quantities use `NUMBER(12,3)` to support fractional measurements.
+5. Dates and times use Oracle `DATE`, which stores both date and time.
+6. Status columns use `VARCHAR2` with CHECK constraints to prevent invalid values.
+7. Identity columns generate numeric identifiers automatically.
+8. Historical sales, purchases, inventory movements and waste records are protected from accidental deletion.
 
-### 2.1 PRODUCT_CATEGORIES
+## 3. Table definitions and justifications
 
-Stores the categories used to organize menu products.
+### 3.1 PRODUCT_CATEGORIES
 
-| Attribute | Description | Key |
-|---|---|---|
-| category_id | Unique identifier for each category | PK |
-| category_name | Name of the product category | |
-| description | Description of the category | |
+**Purpose:** Stores the categories used to organize menu products, such as beverages, snacks and meals.
 
-### 2.2 MENU_ITEMS
+**Normalization:** The table is in 3NF because each category attribute depends directly on `category_id`. Category information is stored separately from menu items to avoid repeating category descriptions.
 
-Stores the food and beverage products offered by the cafe.
+**Key justification:** `category_id` is a surrogate primary key. `category_name` is unique because the same category should not be registered more than once.
 
-| Attribute | Description | Key |
-|---|---|---|
-| menu_item_id | Unique identifier for each menu item | PK |
-| category_id | Category to which the menu item belongs | FK |
-| source_product_id | Original ProductId from Products.csv | |
-| item_name | Name of the menu item | |
-| variant | Product variant from Products.csv | |
-| selling_price | Current selling price of the menu item | |
-| description | Description of the menu item | |
-| status | Indicates whether the menu item is active or inactive | |
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| category_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier generated automatically for each category. |
+| category_name | VARCHAR2(100) | No | NOT NULL, UQ | Name used to identify a category. |
+| description | VARCHAR2(500) | Yes | — | Provides additional information about the category. |
 
-### 2.3 INVENTORY_ITEMS
+### 3.2 MENU_ITEMS
 
-Stores information about ingredients and other stock items used by the cafe.
+**Purpose:** Stores food and beverage products offered by the cafe.
 
-| Attribute | Description | Key |
-|---|---|---|
-| inventory_item_id | Unique identifier for each inventory item | PK |
-| item_name | Name of the ingredient or stock item | |
-| unit_of_measure | Unit used to measure the item, such as grams, kilograms, or litres | |
-| quantity_on_hand | Current recorded stock balance | |
-| reorder_level | Minimum stock level before replenishment is needed | |
-| status | Indicates whether the inventory item is active or inactive | |
+**Normalization:** Menu information is stored separately from category information. The category description is not repeated in this table. Each menu item is identified by its own primary key.
 
-### 2.4 RECIPES
+**Key justification:** `menu_item_id` is a surrogate primary key. `source_product_id` is unique to preserve the original product identifier from Products.csv. `category_id` is mandatory.
 
-Defines the ingredients and quantities required to prepare each menu item.
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| menu_item_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each menu item. |
+| category_id | NUMBER(10) | No | FK, NOT NULL | Identifies the category to which the menu item belongs. |
+| source_product_id | VARCHAR2(50) | Yes | UQ | Preserves the original ProductId from Products.csv. It is nullable to allow future menu items that do not originate from the dataset. |
+| item_name | VARCHAR2(150) | No | NOT NULL | Name displayed for the food or beverage product. |
+| variant | VARCHAR2(100) | Yes | — | Stores a product variation from the original dataset. |
+| selling_price | NUMBER(12,2) | No | NOT NULL, CK | Current selling price. Must be zero or greater. |
+| description | VARCHAR2(500) | Yes | — | Additional information about the menu item. |
+| status | VARCHAR2(10) | No | DEFAULT, CK | Indicates whether the item is ACTIVE or INACTIVE. Defaults to ACTIVE. |
 
-| Attribute | Description | Key |
-|---|---|---|
-| menu_item_id | Menu item that uses the ingredient | PK, FK |
-| inventory_item_id | Ingredient used in the recipe | PK, FK |
-| quantity_required | Quantity of the ingredient required for one menu item | |
-| unit_of_measure | Measurement unit for the required quantity | |
+### 3.3 INVENTORY_ITEMS
 
-The combination of menu_item_id and inventory_item_id forms the composite primary key.
+**Purpose:** Stores ingredients and other stock items used by the cafe.
 
-### 2.5 SALES
+**Normalization:** Each inventory item is recorded once. Supplier information is stored separately in SUPPLIERS and SUPPLIER_ITEMS. This avoids repeating supplier details for each ingredient.
 
-Stores the main information about customer sales transactions.
+**Key justification:** `inventory_item_id` is a surrogate primary key because an ingredient name is not a reliable permanent identifier.
 
-| Attribute | Description | Key |
-|---|---|---|
-| sale_id | Unique identifier for each sale | PK |
-| outlet_id | Outlet where the sale occurred | FK |
-| source_receipt_number | Original receipt number from Transactions.csv | |
-| sale_date | Date and time when the sale occurred | |
-| net_sales_amount | Sale amount before tax | |
-| tax_amount | Tax charged on the sale | |
-| total_amount | Total amount paid, including tax | |
-| payment_method | Method used to pay for the sale | |
-| loyalty_card_used | Indicates whether a loyalty card was used | |
-| status | Sale status, such as completed, pending, or cancelled | |
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| inventory_item_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each inventory item. |
+| item_name | VARCHAR2(150) | No | NOT NULL | Name of the ingredient or stock item. |
+| unit_of_measure | VARCHAR2(30) | No | NOT NULL | Measurement unit, such as GRAM, KG, LITRE or PIECE. |
+| quantity_on_hand | NUMBER(12,3) | No | DEFAULT, CK | Current recorded inventory balance. Defaults to zero and cannot be negative. |
+| reorder_level | NUMBER(12,3) | No | DEFAULT, CK | Minimum stock quantity that indicates when replenishment is required. Defaults to zero. |
+| status | VARCHAR2(10) | No | DEFAULT, CK | Indicates whether the inventory item is ACTIVE or INACTIVE. Defaults to ACTIVE. |
 
-### 2.6 SALE_ITEMS
+### 3.4 RECIPES
 
-Stores the individual menu items included in each sale.
+**Purpose:** Defines the ingredients and quantities required to prepare each menu item.
 
-| Attribute | Description | Key |
-|---|---|---|
-| sale_item_id | Unique identifier for each sale item | PK |
-| sale_id | Sale to which the item belongs | FK |
-| menu_item_id | Menu item sold | FK |
-| quantity | Number of units sold | |
-| unit_price | Price per unit recorded for the sale | |
-| line_total | Total value of the sale item | |
+**Normalization:** This junction table resolves the many-to-many relationship between MENU_ITEMS and INVENTORY_ITEMS. Each row represents one ingredient used in one menu item. This avoids storing repeating ingredient groups in MENU_ITEMS.
 
-### 2.7 STOCK_MOVEMENTS
+**Key justification:** The combination of `menu_item_id` and `inventory_item_id` forms a composite primary key. A surrogate key is unnecessary because the combination identifies each recipe ingredient.
 
-Records changes in inventory quantities.
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| menu_item_id | NUMBER(10) | No | PK, FK | Identifies the menu item whose recipe is being defined. |
+| inventory_item_id | NUMBER(10) | No | PK, FK | Identifies the ingredient used in the recipe. |
+| quantity_required | NUMBER(12,3) | No | NOT NULL, CK | Quantity of the ingredient required to prepare one menu item. Must be greater than zero. |
+| unit_of_measure | VARCHAR2(30) | No | NOT NULL | Measurement unit used for the recipe quantity. |
 
-| Attribute | Description | Key |
-|---|---|---|
-| movement_id | Unique identifier for each stock movement | PK |
-| inventory_item_id | Inventory item affected | FK |
-| movement_type | Type of movement, such as purchase, sale, waste, or adjustment | |
-| quantity_changed | Quantity added to or removed from stock | |
-| movement_date | Date and time of the movement | |
-| reference_description | Explanation or reference to the transaction that caused the movement | |
+### 3.5 SALES
 
-### 2.8 SUPPLIERS
+**Purpose:** Stores the main information about customer sales transactions.
 
-Stores information about suppliers who provide ingredients and other stock items.
+**Normalization:** Sale header information is stored separately from individual sale items. This prevents repeating item information within a sale record. Outlet information is also stored separately in OUTLETS.
 
-| Attribute | Description | Key |
-|---|---|---|
-| supplier_id | Unique identifier for each supplier | PK |
-| supplier_name | Name of the supplier | |
-| contact_person | Main contact person | |
-| phone_number | Supplier contact number | |
-| email | Supplier email address | |
-| address | Supplier physical address | |
-| status | Indicates whether the supplier is active or inactive | |
+**Key justification:** `sale_id` is a surrogate primary key. A composite unique constraint on `outlet_id` and `source_receipt_number` prevents duplicate source receipts within the same outlet.
 
-### 2.9 SUPPLIER_ITEMS
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| sale_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each sale. |
+| outlet_id | NUMBER(10) | No | FK, NOT NULL | Identifies the outlet where the sale occurred. |
+| source_receipt_number | VARCHAR2(50) | Yes | — | Preserves the original receipt number from Transactions.csv. It may be absent for manually entered sales. |
+| sale_date | DATE | No | NOT NULL | Records the date and time of the transaction. |
+| net_sales_amount | NUMBER(12,2) | No | NOT NULL, CK | Sale amount before tax. Must be zero or greater. |
+| tax_amount | NUMBER(12,2) | No | DEFAULT, CK | Tax charged on the sale. Defaults to zero and cannot be negative. |
+| total_amount | NUMBER(12,2) | No | NOT NULL, CK | Total amount including tax. Must equal net sales plus tax. |
+| payment_method | VARCHAR2(30) | No | NOT NULL, CK | Records the payment method, such as CASH, BCA, GOFOOD or OTHER. |
+| loyalty_card_used | CHAR(1) | No | DEFAULT, CK | Indicates whether a loyalty card was used. Y means yes and N means no. Defaults to N. |
+| status | VARCHAR2(15) | No | DEFAULT, CK | Indicates whether the sale is COMPLETED, PENDING or CANCELLED. Defaults to COMPLETED. |
 
-Defines the inventory items supplied by each supplier.
+### 3.6 SALE_ITEMS
 
-| Attribute | Description | Key |
-|---|---|---|
-| supplier_id | Supplier providing the inventory item | PK, FK |
-| inventory_item_id | Inventory item supplied | PK, FK |
-| supplier_price | Price charged by the supplier | |
-| lead_time_days | Expected number of days for delivery | |
+**Purpose:** Stores the individual menu items included in each sale.
 
-The combination of supplier_id and inventory_item_id forms the composite primary key.
+**Normalization:** This table resolves the one-to-many relationship between SALES and SALE_ITEMS and links sales to MENU_ITEMS. Sale details are separated from sale header information to avoid repeating groups.
 
-### 2.10 PURCHASE_ORDERS
+**Key justification:** `sale_item_id` is a surrogate primary key. The sale and menu item foreign keys identify the related records.
 
-Stores purchase orders made by the cafe to suppliers.
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| sale_item_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each sale line. |
+| sale_id | NUMBER(10) | No | FK, NOT NULL | Identifies the sale containing the menu item. |
+| menu_item_id | NUMBER(10) | No | FK, NOT NULL | Identifies the menu item sold. |
+| quantity | NUMBER(10) | No | NOT NULL, CK | Number of units sold. Must be greater than zero. |
+| unit_price | NUMBER(12,2) | No | NOT NULL, CK | Price per unit recorded at the time of the sale. Preserves historical pricing. |
+| line_total | NUMBER(12,2) | No | NOT NULL, CK | Total value for this sale line. Must be zero or greater. |
 
-| Attribute | Description | Key |
-|---|---|---|
-| purchase_order_id | Unique identifier for each purchase order | PK |
-| supplier_id | Supplier receiving the order | FK |
-| order_date | Date when the order was placed | |
-| expected_delivery_date | Expected delivery date | |
-| actual_delivery_date | Date the order was received | |
-| status | Order status, such as pending, partially received, received, or cancelled | |
-| total_cost | Total cost of the purchase order | |
+### 3.7 STOCK_MOVEMENTS
 
-### 2.11 PURCHASE_ORDER_LINES
+**Purpose:** Records every change in inventory quantities.
 
-Stores the individual inventory items included in each purchase order.
+**Normalization:** Stock movements are stored separately from inventory item details. Each movement represents one inventory event. This creates a transaction history instead of repeatedly overwriting stock records.
 
-| Attribute | Description | Key |
-|---|---|---|
-| purchase_order_line_id | Unique identifier for each purchase order line | PK |
-| purchase_order_id | Purchase order to which the line belongs | FK |
-| inventory_item_id | Inventory item being ordered | FK |
-| quantity_ordered | Quantity ordered | |
-| quantity_received | Quantity actually received | |
-| unit_cost | Cost per unit | |
-| line_total | Total cost of the purchase order line | |
+**Key justification:** `movement_id` is a surrogate primary key because each movement represents a separate event.
 
-### 2.12 WASTE_RECORDS
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| movement_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each inventory movement. |
+| inventory_item_id | NUMBER(10) | No | FK, NOT NULL | Identifies the inventory item affected by the movement. |
+| movement_type | VARCHAR2(20) | No | NOT NULL, CK | Describes the movement, such as PURCHASE, SALE, WASTE or ADJUSTMENT. |
+| quantity_changed | NUMBER(12,3) | No | NOT NULL, CK | Signed quantity change. Positive values increase stock and negative values decrease stock. |
+| movement_date | DATE | No | DEFAULT, NOT NULL | Date and time when the inventory movement occurred. Defaults to SYSDATE. |
+| reference_description | VARCHAR2(500) | Yes | — | Describes the transaction or reason associated with the movement. |
 
-Records ingredients or stock items wasted by the cafe.
+### 3.8 SUPPLIERS
 
-| Attribute | Description | Key |
-|---|---|---|
-| waste_id | Unique identifier for each waste record | PK |
-| inventory_item_id | Inventory item wasted | FK |
-| quantity_wasted | Quantity of stock wasted | |
-| waste_date | Date and time the waste occurred | |
-| reason | Reason for the waste | |
-| notes | Additional information about the waste | |
+**Purpose:** Stores information about suppliers who provide ingredients and other stock items.
 
-### 2.13 OUTLETS
+**Normalization:** Supplier details are stored separately from inventory items and purchase orders. This avoids repeating supplier contact information in other tables.
 
-Stores information about the cafe outlets represented in the dataset.
+**Key justification:** `supplier_id` is a surrogate primary key. Supplier names are not used as primary keys because names may change.
 
-| Attribute | Description | Key |
-|---|---|---|
-| outlet_id | Unique identifier for each outlet | PK |
-| outlet_code | Original outlet code, such as SHOP001 | Unique |
-| outlet_name | Name or description of the outlet | |
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| supplier_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each supplier. |
+| supplier_name | VARCHAR2(150) | No | NOT NULL | Registered name of the supplier. |
+| contact_person | VARCHAR2(100) | Yes | — | Name of the supplier's main contact person. |
+| phone_number | VARCHAR2(30) | Yes | — | Supplier telephone number. Stored as text to preserve country codes and leading zeros. |
+| email | VARCHAR2(150) | Yes | UQ | Supplier email address. A unique constraint prevents duplicate non-null email addresses. |
+| address | VARCHAR2(300) | Yes | — | Physical address of the supplier. |
+| status | VARCHAR2(10) | No | DEFAULT, CK | Indicates whether the supplier is ACTIVE or INACTIVE. Defaults to ACTIVE. |
 
-## 3. Relationships Between Tables
+### 3.9 SUPPLIER_ITEMS
 
-The following relationships define how the tables are connected:
+**Purpose:** Defines which inventory items are supplied by each supplier.
 
-1. PRODUCT_CATEGORIES to MENU_ITEMS: One category can contain many menu items. Each menu item belongs to one category.
-2. MENU_ITEMS to RECIPES: One menu item can have many recipe ingredients. Each recipe record belongs to one menu item.
-3. INVENTORY_ITEMS to RECIPES: One inventory item can be used in many recipes.
-4. OUTLETS to SALES: One outlet can record many sales. Each sale belongs to one outlet.
-5. SALES to SALE_ITEMS: One sale can contain many sale items. Each sale item belongs to one sale.
-6. MENU_ITEMS to SALE_ITEMS: One menu item can appear in many sale records.
-7. INVENTORY_ITEMS to STOCK_MOVEMENTS: One inventory item can have many stock movement records.
-8. SUPPLIERS to SUPPLIER_ITEMS: One supplier can supply many inventory items.
-9. INVENTORY_ITEMS to SUPPLIER_ITEMS: One inventory item can be supplied by many suppliers.
-10. SUPPLIERS to PURCHASE_ORDERS: One supplier can receive many purchase orders from the cafe.
-11. PURCHASE_ORDERS to PURCHASE_ORDER_LINES: One purchase order can contain many order lines.
-12. INVENTORY_ITEMS to PURCHASE_ORDER_LINES: One inventory item can appear in many purchase order lines.
-13. INVENTORY_ITEMS to WASTE_RECORDS: One inventory item can have many waste records.
+**Normalization:** This junction table resolves the many-to-many relationship between SUPPLIERS and INVENTORY_ITEMS. Supplier-specific price and delivery information belongs to the relationship rather than either parent table.
 
-## 4. Important Database Design Rules
+**Key justification:** The combination of `supplier_id` and `inventory_item_id` forms a composite primary key because each supplier-item combination should appear only once.
 
-1. Every table must have a primary key that uniquely identifies each record.
-2. Foreign keys must maintain valid relationships between related tables.
-3. A completed sale triggers ingredient consumption based on the recipes defined in RECIPES.
-4. Pending or cancelled sales must not reduce inventory quantities.
-5. Inventory quantities increase when purchased items are received.
-6. Recorded waste must reduce the available inventory quantity.
-7. Every inventory change must be recorded in STOCK_MOVEMENTS.
-8. The quantity_on_hand attribute stores the current inventory balance and must remain consistent with recorded stock movements.
-9. Inventory forecasting will use both seven-day and thirty-day average consumption.
-10. Purchase orders must distinguish between pending, partially received, received, and cancelled orders.
-11. The original product identifiers and outlet codes from the source dataset must be preserved.
-12. Product quantities must be determined by correctly interpreting and validating the original Items and TotalItem fields.
-13. Historical item prices must not automatically be assumed from the current product catalogue without verification.
-14. The original source CSV files must remain unchanged. Any cleaning or transformation must be performed on separate working copies.
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| supplier_id | NUMBER(10) | No | PK, FK | Identifies the supplier providing the inventory item. |
+| inventory_item_id | NUMBER(10) | No | PK, FK | Identifies the inventory item provided by the supplier. |
+| supplier_price | NUMBER(12,2) | No | NOT NULL, CK | Price charged by the supplier for the inventory item. Must be greater than zero. |
+| lead_time_days | NUMBER(5) | No | DEFAULT, CK | Expected delivery time in days. Defaults to zero and cannot be negative. |
 
-## 5. Dataset Integration Notes
+### 3.10 PURCHASE_ORDERS
 
-The database design includes an OUTLETS table to preserve the outlet information contained in the original transactions dataset.
+**Purpose:** Stores purchase orders made by the cafe to suppliers.
 
-The MENU_ITEMS table preserves the original product identifier and product variant from Products.csv. The SALES table preserves the original receipt number, outlet reference, net sales amount, tax amount, and loyalty card information.
+**Normalization:** Purchase order header information is stored separately from individual purchase order lines. Supplier details are maintained in SUPPLIERS. The supplier name snapshot preserves historical information if the supplier record is deleted.
 
-The original dataset will remain unchanged. Any necessary data cleaning, formatting, or transformation will be performed on a separate working copy.
+**Key justification:** `purchase_order_id` is a surrogate primary key. `supplier_id` is nullable to support ON DELETE SET NULL. `supplier_name_at_order` is mandatory to preserve the supplier's name at the time of ordering.
 
-Product quantities in SALE_ITEMS must be determined by correctly interpreting and validating the original Items and TotalItem fields. Historical item prices must not be assumed from the current product catalogue without verification.
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| purchase_order_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each purchase order. |
+| supplier_id | NUMBER(10) | Yes | FK, ON DELETE SET NULL | Identifies the supplier receiving the order. Becomes NULL if the supplier record is deleted. |
+| supplier_name_at_order | VARCHAR2(150) | No | NOT NULL | Preserves the supplier name as it was when the purchase order was created. |
+| order_date | DATE | No | DEFAULT, NOT NULL | Date and time the order was placed. Defaults to SYSDATE. |
+| expected_delivery_date | DATE | Yes | CK | Expected date of delivery. Cannot be earlier than the order date. |
+| actual_delivery_date | DATE | Yes | CK | Date the order was actually received. Cannot be earlier than the order date. |
+| status | VARCHAR2(20) | No | DEFAULT, CK | Order status: PENDING, PARTIALLY_RECEIVED, RECEIVED or CANCELLED. Defaults to PENDING. |
+| total_cost | NUMBER(12,2) | No | DEFAULT, CK | Total purchase order cost. Defaults to zero and cannot be negative. |
 
-## 6. Future Physical Design
+### 3.11 PURCHASE_ORDER_LINES
 
-The logical data dictionary will guide the creation of the physical Oracle database tables. Oracle data types, column sizes, constraints, indexes, and additional implementation details will be defined during the physical database design and implementation phases.
+**Purpose:** Stores individual inventory items included in each purchase order.
+
+**Normalization:** This table separates order line details from the purchase order header. It also links purchase orders to inventory items, avoiding repeating item groups in PURCHASE_ORDERS.
+
+**Key justification:** `purchase_order_line_id` is a surrogate primary key. A unique constraint on `purchase_order_id` and `inventory_item_id` prevents the same inventory item from appearing more than once in the same order.
+
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| purchase_order_line_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each purchase order line. |
+| purchase_order_id | NUMBER(10) | No | FK, NOT NULL | Identifies the purchase order containing the line. |
+| inventory_item_id | NUMBER(10) | No | FK, NOT NULL | Identifies the inventory item being ordered. |
+| quantity_ordered | NUMBER(12,3) | No | NOT NULL, CK | Quantity ordered from the supplier. Must be greater than zero. |
+| quantity_received | NUMBER(12,3) | No | DEFAULT, CK | Quantity actually received. Defaults to zero and cannot exceed the ordered quantity. |
+| unit_cost | NUMBER(12,2) | No | NOT NULL, CK | Cost per unit charged by the supplier. Must be zero or greater. |
+| line_total | NUMBER(12,2) | No | NOT NULL, CK | Total cost for the purchase order line. Must be zero or greater. |
+
+### 3.12 WASTE_RECORDS
+
+**Purpose:** Records ingredients or stock items wasted by the cafe.
+
+**Normalization:** Waste events are stored separately from inventory items because one inventory item can have many waste records. This prevents waste history from being overwritten.
+
+**Key justification:** `waste_id` is a surrogate primary key because each waste event must be recorded separately.
+
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| waste_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each waste record. |
+| inventory_item_id | NUMBER(10) | No | FK, NOT NULL | Identifies the inventory item that was wasted. |
+| quantity_wasted | NUMBER(12,3) | No | NOT NULL, CK | Quantity of stock wasted. Must be greater than zero. |
+| waste_date | DATE | No | DEFAULT, NOT NULL | Date
