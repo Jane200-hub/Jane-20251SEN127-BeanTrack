@@ -1,0 +1,138 @@
+
+erDiagram
+
+    PRODUCT_CATEGORIES {
+        int category_id PK
+        string category_name UK
+        string description
+    }
+
+    MENU_ITEMS {
+        int menu_item_id PK
+        int category_id FK
+        string source_product_id UK
+        string item_name
+        string variant
+        decimal selling_price "CK selling_price >= 0"
+        string description
+        string status "CK active or inactive"
+    }
+
+    INVENTORY_ITEMS {
+        int inventory_item_id PK
+        string item_name
+        string unit_of_measure
+        decimal quantity_on_hand "CK >= 0"
+        decimal reorder_level "CK >= 0"
+        string status "CK active or inactive"
+    }
+
+    RECIPES {
+        int menu_item_id PK, FK
+        int inventory_item_id PK, FK
+        decimal quantity_required "CK > 0"
+        string unit_of_measure
+    }
+
+    SALES {
+        int sale_id PK
+        int outlet_id FK
+        string source_receipt_number
+        datetime sale_date
+        decimal net_sales_amount "CK >= 0"
+        decimal tax_amount "CK >= 0"
+        decimal total_amount "CK >= 0"
+        string payment_method
+        boolean loyalty_card_used
+        string status "CK permitted sale statuses"
+    }
+
+    SALE_ITEMS {
+        int sale_item_id PK
+        int sale_id FK
+        int menu_item_id FK
+        int quantity "CK > 0"
+        decimal unit_price "CK >= 0"
+        decimal line_total "CK >= 0"
+    }
+
+    STOCK_MOVEMENTS {
+        int movement_id PK
+        int inventory_item_id FK
+        string movement_type "CK permitted movement types"
+        decimal quantity_changed "CK not zero"
+        datetime movement_date
+        string reference_description
+    }
+
+    SUPPLIERS {
+        int supplier_id PK
+        string supplier_name
+        string contact_person
+        string phone_number
+        string email
+        string address
+        string status "CK active or inactive"
+    }
+
+    SUPPLIER_ITEMS {
+        int supplier_id PK, FK
+        int inventory_item_id PK, FK
+        decimal supplier_price "CK >= 0"
+        int lead_time_days "CK >= 0"
+    }
+
+    PURCHASE_ORDERS {
+        int purchase_order_id PK
+        int supplier_id FK "Nullable"
+        string supplier_name_at_order
+        datetime order_date
+        datetime expected_delivery_date
+        datetime actual_delivery_date
+        string status "CK permitted order statuses"
+        decimal total_cost "CK >= 0"
+    }
+
+    PURCHASE_ORDER_LINES {
+        int purchase_order_line_id PK
+        int purchase_order_id FK
+        int inventory_item_id FK
+        decimal quantity_ordered "CK > 0"
+        decimal quantity_received "CK >= 0"
+        decimal unit_cost "CK >= 0"
+        decimal line_total "CK >= 0"
+    }
+
+    WASTE_RECORDS {
+        int waste_id PK
+        int inventory_item_id FK
+        decimal quantity_wasted "CK > 0"
+        datetime waste_date
+        string reason
+        string notes
+    }
+
+    OUTLETS {
+        int outlet_id PK
+        string outlet_code UK
+        string outlet_name
+    }
+
+    PRODUCT_CATEGORIES ||--o{ MENU_ITEMS : "NO ACTION"
+    MENU_ITEMS ||--o{ RECIPES : "ON DELETE CASCADE"
+    INVENTORY_ITEMS ||--o{ RECIPES : "ON DELETE CASCADE"
+
+    OUTLETS ||--o{ SALES : "NO ACTION"
+    SALES ||--o{ SALE_ITEMS : "NO ACTION"
+    MENU_ITEMS ||--o{ SALE_ITEMS : "NO ACTION"
+
+    INVENTORY_ITEMS ||--o{ STOCK_MOVEMENTS : "NO ACTION"
+
+    SUPPLIERS ||--o{ SUPPLIER_ITEMS : "ON DELETE CASCADE"
+    INVENTORY_ITEMS ||--o{ SUPPLIER_ITEMS : "ON DELETE CASCADE"
+
+    SUPPLIERS o|--o{ PURCHASE_ORDERS : "ON DELETE SET NULL"
+    PURCHASE_ORDERS ||--o{ PURCHASE_ORDER_LINES : "NO ACTION"
+    INVENTORY_ITEMS ||--o{ PURCHASE_ORDER_LINES : "NO ACTION"
+
+    INVENTORY_ITEMS ||--o{ WASTE_RECORDS : "NO ACTION"
