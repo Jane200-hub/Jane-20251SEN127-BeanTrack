@@ -232,4 +232,135 @@ The tables will be created in the `BEAN_DATA` tablespace, with indexes stored in
 | waste_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each waste record. |
 | inventory_item_id | NUMBER(10) | No | FK, NOT NULL | Identifies the inventory item that was wasted. |
 | quantity_wasted | NUMBER(12,3) | No | NOT NULL, CK | Quantity of stock wasted. Must be greater than zero. |
-| waste_date | DATE | No | DEFAULT, NOT NULL | Date
+| waste_date | DATE | No | DEFAULT, NOT NULL | Date and time the waste occurred. Defaults to SYSDATE. |
+| reason | VARCHAR2(100) | No | NOT NULL | Reason for the waste, such as expired, damaged or spoiled. |
+| notes | VARCHAR2(500) | Yes | — | Additional information about the waste event. |
+
+### 3.13 OUTLETS
+
+**Purpose:** Stores information about the cafe outlets represented in the transaction dataset.
+
+**Normalization:** Outlet information is stored separately from SALES. This prevents outlet names and codes from being repeated in every sales record.
+
+**Key justification:** `outlet_id` is a surrogate primary key. `outlet_code` is unique because each outlet must have its own source identifier.
+
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| outlet_id | NUMBER(10) | No | PK, IDENTITY | Unique identifier for each outlet. |
+| outlet_code | VARCHAR2(30) | No | NOT NULL, UQ | Original outlet identifier, such as SHOP001. |
+| outlet_name | VARCHAR2(150) | No | NOT NULL | Name or description of the outlet. |
+
+---
+
+## 4. Normalization summary
+
+BeanTrack uses Third Normal Form (3NF) to reduce data duplication and maintain data consistency.
+
+| Normal form | Application in BeanTrack |
+|---|---|
+| First Normal Form (1NF) | Each column contains a single value. Repeating groups such as multiple ingredients in one recipe are stored as separate records. |
+| Second Normal Form (2NF) | Non-key attributes in junction tables depend on the complete composite key. For example, recipe quantities depend on both the menu item and inventory item. |
+| Third Normal Form (3NF) | Non-key attributes depend on the primary key and not on other non-key attributes. Supplier details, outlet details, categories and menu information are stored in separate tables. |
+
+The following tables are especially important in achieving normalization:
+
+- RECIPES resolves the many-to-many relationship between menu items and ingredients.
+- SALE_ITEMS separates sale details from the sales header.
+- SUPPLIER_ITEMS resolves the many-to-many relationship between suppliers and inventory items.
+- PURCHASE_ORDER_LINES separates purchase order details from the order header.
+- OUTLETS stores outlet information separately from sales.
+- PRODUCT_CATEGORIES stores category information separately from menu items.
+
+---
+
+## 5. Foreign-key decision table – Referential actions
+
+Oracle supports `ON DELETE CASCADE`, `ON DELETE SET NULL` and the default `NO ACTION` behaviour. Oracle does not support `ON UPDATE CASCADE`.
+
+| Rule | Oracle support | What happens to child rows | When and why to apply it |
+|---|---|---|---|
+| ON DELETE CASCADE | Supported | Child rows referencing the deleted parent are automatically deleted. | Used when child records have no independent meaning without the parent. |
+| ON DELETE SET NULL | Supported; FK column must be nullable | The child foreign-key value becomes NULL, but the child record remains. | Used when the child record should be retained even after the parent is removed. |
+| NO ACTION | Supported as Oracle default | Parent deletion is rejected if matching child records exist. | Used to protect important historical or transactional records. |
+| ON UPDATE CASCADE | Not supported | Oracle does not automatically update child foreign keys when a parent key changes. | Stable surrogate keys and controlled transactions are used instead. |
+
+### 5.1 BeanTrack foreign-key decisions
+
+| Foreign key name | Child table | Parent table | Rule chosen | Why this rule |
+|---|---|---|---|---|
+| fk_menu_items_category | MENU_ITEMS | PRODUCT_CATEGORIES | NO ACTION | A category cannot be deleted while menu items still reference it. |
+| fk_recipes_menu_item | RECIPES | MENU_ITEMS | ON DELETE CASCADE | Recipe ingredients should not remain when their menu item is deleted. |
+| fk_recipes_inventory_item | RECIPES | INVENTORY_ITEMS | ON DELETE CASCADE | Recipe associations should disappear when the inventory item is deleted. |
+| fk_sales_outlet | SALES | OUTLETS | NO ACTION | Outlet records must be protected when sales history exists. |
+| fk_sale_items_sale | SALE_ITEMS | SALES | NO ACTION | Sales records should not be deleted while their sale details exist. |
+| fk_sale_items_menu_item | SALE_ITEMS | MENU_ITEMS | NO ACTION | Menu items referenced in sales history must be protected. |
+| fk_stock_movements_inventory | STOCK_MOVEMENTS | INVENTORY_ITEMS | NO ACTION | Inventory movement history must be preserved. |
+| fk_supplier_items_supplier | SUPPLIER_ITEMS | SUPPLIERS | ON DELETE CASCADE | Supplier-item associations have no independent meaning after supplier deletion. |
+| fk_supplier_items_inventory | SUPPLIER_ITEMS | INVENTORY_ITEMS | ON DELETE CASCADE | Supplier-item associations should disappear when the inventory item is deleted. |
+| fk_purchase_orders_supplier | PURCHASE_ORDERS | SUPPLIERS | ON DELETE SET NULL | Purchase orders remain available even if the supplier profile is deleted. |
+| fk_purchase_lines_order | PURCHASE_ORDER_LINES | PURCHASE_ORDERS | NO ACTION | Purchase order lines must be protected while the order exists. |
+| fk_purchase_lines_inventory | PURCHASE_ORDER_LINES | INVENTORY_ITEMS | NO ACTION | Inventory items referenced in purchase history must be protected. |
+| fk_waste_inventory | WASTE_RECORDS | INVENTORY_ITEMS | NO ACTION | Waste history must be preserved. |
+
+### 5.2 Handling primary-key updates in Oracle
+
+Oracle does not support ON UPDATE CASCADE. BeanTrack therefore uses generated numeric primary keys that are not normally changed after creation.
+
+If a primary key must be replaced, a controlled transaction will be used. A new parent record will be created, child foreign keys will be updated to reference the new record, and the old parent record will be removed only after the relationships have been verified. This protects referential integrity.
+
+---
+
+## 6. Additional integrity rules
+
+The following rules will be implemented through named Oracle constraints where possible.
+
+1. Selling prices, tax amounts, total amounts and purchase costs cannot be negative.
+2. Recipe quantities and waste quantities must be greater than zero.
+3. Sale quantities and purchase quantities must be greater than zero.
+4. Received purchase quantities cannot exceed ordered quantities.
+5. Inventory balances and reorder levels cannot be negative.
+6. Menu items, suppliers and inventory items must have valid status values.
+7. Sales must use permitted payment methods and sale statuses.
+8. Purchase orders must use permitted order statuses.
+9. A sale's total amount must equal its net sales amount plus tax.
+10. Expected and actual delivery dates cannot be earlier than the purchase order date.
+11. A completed sale triggers ingredient consumption using the quantities recorded in RECIPES.
+12. Pending and cancelled sales must not reduce inventory.
+13. Received purchases increase inventory quantities.
+14. Waste records reduce available inventory.
+15. Every inventory change must be recorded in STOCK_MOVEMENTS.
+16. Inventory balance changes and movement records must be processed together in a database transaction.
+
+Some rules involve values across multiple rows or tables. These cannot be safely enforced using ordinary row-level CHECK constraints. They will be implemented and tested through PL/SQL procedures or triggers where appropriate.
+
+---
+
+## 7. Important implementation notes
+
+### 7.1 Historical prices
+
+The unit price stored in SALE_ITEMS represents the price at the time of the sale. It must not automatically change when the current menu price changes.
+
+### 7.2 Purchase order totals
+
+The purchase order total should agree with the sum of its purchase order lines. This will be maintained through controlled database operations.
+
+### 7.3 Inventory balance
+
+`quantity_on_hand` stores the current inventory balance. STOCK_MOVEMENTS provides the history of changes. Database procedures or triggers will ensure both remain consistent.
+
+### 7.4 Source dataset preservation
+
+The original Products.csv and Transactions.csv files must remain unchanged. Cleaning and transformation will be performed using separate working copies and staging tables.
+
+### 7.5 Data loading
+
+Parent tables will be populated before their child tables to satisfy foreign-key constraints. The staging table will retain raw source values as text before cleaning and conversion.
+
+---
+
+## 8. Conclusion
+
+The BeanTrack physical data dictionary defines the structure and integrity rules for the Oracle database. It extends the logical design from Phase II by providing Oracle data types, column sizes, key definitions, constraints and referential actions.
+
+The 13 tables support the main cafe operations while reducing unnecessary data duplication and preserving historical information. The document will guide the creation of the Oracle tables, constraints, indexes and views in Phase IV.
