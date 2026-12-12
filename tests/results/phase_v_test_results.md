@@ -226,3 +226,17 @@
 **Status:** PASSED
 
 **Evidence:** `screenshots/13_running_sales_total_test.png`
+### Test 14: Previous Sale Comparison
+**Window Function:** LAG()
+
+**Objective:** To compare each sale with the previous sale from the same outlet.
+
+**Actual Result:**
+- Sales records were retrieved successfully.
+- Previous sale amounts were identified.
+- Differences between current and previous sales were calculated.
+- First sales in each outlet had no previous sale.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/14_previous_sale_comparison_test.png`
