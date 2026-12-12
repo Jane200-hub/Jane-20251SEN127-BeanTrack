@@ -9,12 +9,15 @@ Description: Tests the inventory reorder checking procedure.
 
 SET SERVEROUTPUT ON;
 
+DECLARE
+    V_ITEMS_FOUND NUMBER;
 BEGIN
     DBMS_OUTPUT.PUT_LINE('Test: Check Reorder Items');
     DBMS_OUTPUT.PUT_LINE('Checking inventory levels...');
 
-    PR_CHECK_REORDER_ITEMS;
+    PR_CHECK_REORDER_ITEMS(V_ITEMS_FOUND);
 
+    DBMS_OUTPUT.PUT_LINE('Items requiring reorder: ' || V_ITEMS_FOUND);
     DBMS_OUTPUT.PUT_LINE('TEST EXECUTION: COMPLETED');
 
 EXCEPTION
