@@ -1,0 +1,21 @@
+/*
+Student Name: Kacyeye Igihozo Jane
+Student ID: 20251SEN127
+Group: B
+Project: BeanTrack
+Description: Tests running sales totals.
+*/
+
+SELECT
+    OUTLET_ID,
+    SALE_ID,
+    SALE_DATE,
+    TOTAL_AMOUNT,
+    SUM(TOTAL_AMOUNT) OVER (
+        PARTITION BY OUTLET_ID
+        ORDER BY SALE_DATE, SALE_ID
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS RUNNING_TOTAL
+FROM SALES
+ORDER BY OUTLET_ID, SALE_DATE, SALE_ID
+FETCH FIRST 20 ROWS ONLY;
