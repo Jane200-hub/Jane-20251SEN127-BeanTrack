@@ -3,15 +3,15 @@
 -- Student ID: 20251SEN127
 -- Group: B
 -- Project: BeanTrack - Smart Cafe Operations and Inventory Management System
--- Purpose: Load clearly identified demonstration data into operational tables.
--- Note: These records supplement the original public dataset.
+-- Purpose: Load operational demonstration data.
+-- Note: Additional records are clearly identified as demonstration data.
 -- Original SALES and MENU_ITEMS records are not modified.
 
 SET SERVEROUTPUT ON
 SET DEFINE OFF
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
--- Confirm that the script is running in the correct PDB.
+-- 1. Confirm the correct PDB.
 DECLARE
     v_con_name VARCHAR2(128);
 BEGIN
@@ -20,7 +20,7 @@ BEGIN
     IF v_con_name <> 'B_20251SEN127_JANE_BEAN_DB' THEN
         RAISE_APPLICATION_ERROR(
             -20001,
-            'Wrong PDB. Current PDB: ' || v_con_name
+            'Wrong PDB: ' || v_con_name
         );
     END IF;
 
@@ -28,7 +28,7 @@ BEGIN
 END;
 /
 
--- 1. Create 100 demonstration inventory items.
+-- 2. Create 100 demonstration inventory items.
 DECLARE
     v_name VARCHAR2(150);
     v_unit VARCHAR2(30);
@@ -85,13 +85,13 @@ BEGIN
         );
     END LOOP;
 
-    DBMS_OUTPUT.PUT_LINE('Inventory records processed.');
+    DBMS_OUTPUT.PUT_LINE('100 inventory items processed.');
 END;
 /
 
--- 2. Create 20 demonstration suppliers.
+-- 3. Create 100 demonstration suppliers.
 BEGIN
-    FOR i IN 1..20 LOOP
+    FOR i IN 1..100 LOOP
         INSERT INTO SUPPLIERS (
             SUPPLIER_NAME,
             CONTACT_PERSON,
@@ -117,11 +117,12 @@ BEGIN
         );
     END LOOP;
 
-    DBMS_OUTPUT.PUT_LINE('Supplier records processed.');
+    DBMS_OUTPUT.PUT_LINE('100 suppliers processed.');
 END;
 /
 
--- 3. Create 200 supplier-item relationships.
+-- 4. Create 200 supplier-item relationships.
+-- Each demonstration supplier is associated with two inventory items.
 INSERT INTO SUPPLIER_ITEMS (
     SUPPLIER_ID,
     INVENTORY_ITEM_ID,
@@ -139,6 +140,11 @@ I AS (
            ROW_NUMBER() OVER (ORDER BY INVENTORY_ITEM_ID) AS RN
     FROM INVENTORY_ITEMS
     WHERE ITEM_NAME LIKE 'DEMO - %'
+),
+SLOTS AS (
+    SELECT LEVEL AS SLOT_NO
+    FROM DUAL
+    CONNECT BY LEVEL <= 2
 )
 SELECT
     S.SUPPLIER_ID,
@@ -146,17 +152,18 @@ SELECT
     1000 + (I.RN * 100),
     2 + MOD(S.RN + I.RN, 10)
 FROM S
-CROSS JOIN I
-WHERE I.RN <= 10
-AND NOT EXISTS (
+CROSS JOIN SLOTS
+JOIN I
+    ON I.RN = MOD((S.RN - 1) * 2 + SLOTS.SLOT_NO - 1, 100) + 1
+WHERE NOT EXISTS (
     SELECT 1
     FROM SUPPLIER_ITEMS X
     WHERE X.SUPPLIER_ID = S.SUPPLIER_ID
       AND X.INVENTORY_ITEM_ID = I.INVENTORY_ITEM_ID
 );
 
--- 4. Create 200 recipe ingredient relationships.
--- Each menu item receives two ingredients.
+-- 5. Create 200 recipe ingredient relationships.
+-- Every menu item receives two ingredients.
 -- The first eight menu items receive a third ingredient.
 INSERT INTO RECIPES (
     MENU_ITEM_ID,
@@ -203,7 +210,7 @@ AND NOT EXISTS (
       AND R.INVENTORY_ITEM_ID = I.INVENTORY_ITEM_ID
 );
 
--- 5. Create 100 demonstration purchase orders.
+-- 6. Create 100 demonstration purchase orders.
 BEGIN
     FOR i IN 1..100 LOOP
         INSERT INTO PURCHASE_ORDERS (
@@ -226,7 +233,7 @@ BEGIN
         FROM SUPPLIERS S
         WHERE S.SUPPLIER_NAME =
             'DEMO - BeanTrack Supplier ' ||
-            LPAD(MOD(i - 1, 20) + 1, 3, '0')
+            LPAD(i, 3, '0')
         AND NOT EXISTS (
             SELECT 1
             FROM PURCHASE_ORDERS P
@@ -235,11 +242,11 @@ BEGIN
         );
     END LOOP;
 
-    DBMS_OUTPUT.PUT_LINE('Purchase orders processed.');
+    DBMS_OUTPUT.PUT_LINE('100 purchase orders processed.');
 END;
 /
 
--- 6. Create 200 purchase order lines.
+-- 7. Create 200 purchase order lines.
 INSERT INTO PURCHASE_ORDER_LINES (
     PURCHASE_ORDER_ID,
     INVENTORY_ITEM_ID,
@@ -287,7 +294,7 @@ WHERE NOT EXISTS (
       AND L.INVENTORY_ITEM_ID = I.INVENTORY_ITEM_ID
 );
 
--- Update purchase order totals from their purchase order lines.
+-- Update purchase order totals from their order lines.
 UPDATE PURCHASE_ORDERS P
 SET TOTAL_COST = (
     SELECT NVL(SUM(L.LINE_TOTAL), 0)
@@ -296,7 +303,7 @@ SET TOTAL_COST = (
 )
 WHERE P.SUPPLIER_NAME_AT_ORDER LIKE 'DEMO - BeanTrack Supplier %';
 
--- 7. Create 300 demonstration stock movements.
+-- 8. Create 300 demonstration stock movements.
 INSERT INTO STOCK_MOVEMENTS (
     INVENTORY_ITEM_ID,
     MOVEMENT_TYPE,
@@ -338,7 +345,7 @@ WHERE NOT EXISTS (
         'DEMO-BEANTRACK-STOCK-' || LPAD(N.RN, 3, '0')
 );
 
--- 8. Create 100 demonstration waste records.
+-- 9. Create 100 demonstration waste records.
 INSERT INTO WASTE_RECORDS (
     INVENTORY_ITEM_ID,
     QUANTITY_WASTED,
@@ -380,7 +387,7 @@ WHERE NOT EXISTS (
 
 COMMIT;
 
--- 9. Display final operational table counts.
+-- 10. Display demonstration data counts.
 BEGIN
     DBMS_OUTPUT.PUT_LINE('-----------------------------------');
     DBMS_OUTPUT.PUT_LINE('BEANTRACK DEMONSTRATION DATA COUNTS');
@@ -391,37 +398,50 @@ BEGIN
                COUNT(*) AS TOTAL
         FROM INVENTORY_ITEMS
         WHERE ITEM_NAME LIKE 'DEMO - %'
+
         UNION ALL
+
         SELECT 'SUPPLIERS', COUNT(*)
         FROM SUPPLIERS
         WHERE SUPPLIER_NAME LIKE 'DEMO - BeanTrack Supplier %'
+
         UNION ALL
+
         SELECT 'SUPPLIER_ITEMS', COUNT(*)
         FROM SUPPLIER_ITEMS X
         JOIN SUPPLIERS S ON S.SUPPLIER_ID = X.SUPPLIER_ID
         WHERE S.SUPPLIER_NAME LIKE 'DEMO - BeanTrack Supplier %'
+
         UNION ALL
+
         SELECT 'RECIPES', COUNT(*)
         FROM RECIPES R
-        JOIN MENU_ITEMS M ON M.MENU_ITEM_ID = R.MENU_ITEM_ID
         JOIN INVENTORY_ITEMS I
             ON I.INVENTORY_ITEM_ID = R.INVENTORY_ITEM_ID
         WHERE I.ITEM_NAME LIKE 'DEMO - %'
+
         UNION ALL
+
         SELECT 'PURCHASE_ORDERS', COUNT(*)
         FROM PURCHASE_ORDERS
         WHERE SUPPLIER_NAME_AT_ORDER LIKE 'DEMO - BeanTrack Supplier %'
+
         UNION ALL
+
         SELECT 'PURCHASE_ORDER_LINES', COUNT(*)
         FROM PURCHASE_ORDER_LINES L
         JOIN PURCHASE_ORDERS P
             ON P.PURCHASE_ORDER_ID = L.PURCHASE_ORDER_ID
         WHERE P.SUPPLIER_NAME_AT_ORDER LIKE 'DEMO - BeanTrack Supplier %'
+
         UNION ALL
+
         SELECT 'STOCK_MOVEMENTS', COUNT(*)
         FROM STOCK_MOVEMENTS
         WHERE REFERENCE_DESCRIPTION LIKE 'DEMO-BEANTRACK-STOCK-%'
+
         UNION ALL
+
         SELECT 'WASTE_RECORDS', COUNT(*)
         FROM WASTE_RECORDS
         WHERE NOTES LIKE 'DEMO-BEANTRACK-WASTE-%'
