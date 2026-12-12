@@ -48,9 +48,28 @@
 
 **Evidence:** `screenshots/02_record_waste_test.png`
 
-## 3. Package Tests
 
-Pending.
+### Test 3: Receive Purchase
+
+**Procedure:** PR_RECEIVE_PURCHASE
+
+**Objective:** To verify that receiving a purchase order increases inventory and updates its status.
+
+**Expected Result:** The inventory balance should increase by 10 units, and the purchase order should become RECEIVED.
+
+**Actual Result:**
+- Purchase Order ID: 103
+- Original stock balance: 51
+- Quantity received: 10
+- New stock balance: 61
+- Lines processed: 1
+- Purchase status: RECEIVED
+- Test changes were rolled back successfully.
+
+**Status:** PASS
+
+**Evidence:** `screenshots/03_receive_purchase_test.png`
+
 
 ## 4. Exception Handling Tests
 
