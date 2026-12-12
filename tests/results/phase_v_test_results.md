@@ -29,23 +29,24 @@
 
 **Evidence:** `screenshots/01_stock_adjustment_test.png`
 
+
 ### Test 2: Record Waste
 
 **Procedure:** PR_RECORD_WASTE
 
-**Objective:** Pending.
+**Objective:** To verify that recording waste correctly reduces inventory and records the waste transaction.
 
-**Expected Result:** Pending.
+**Expected Result:** The inventory balance should decrease by 2 units.
 
-**Actual Result:** Pending.
+**Actual Result:**
+- Original stock balance: 51
+- Quantity wasted: 2
+- Remaining stock balance: 49
+- Test changes were rolled back successfully.
 
-**Status:** PENDING
+**Status:** PASS
 
----
-
-## 2. Function Tests
-
-Pending.
+**Evidence:** `screenshots/02_record_waste_test.png`
 
 ## 3. Package Tests
 
