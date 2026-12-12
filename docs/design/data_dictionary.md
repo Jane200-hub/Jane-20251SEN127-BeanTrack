@@ -359,6 +359,131 @@ Parent tables will be populated before their child tables to satisfy foreign-key
 
 ---
 
+## 1. Table Justifications and Normalization
+
+BeanTrack uses 13 related tables to manage cafe products, sales, ingredients, suppliers, purchases, inventory movements and waste. The tables are separated according to their responsibilities to reduce data duplication and maintain data accuracy.
+
+| Table | Purpose and justification |
+|---|---|
+| PRODUCT_CATEGORIES | Stores the categories used to classify menu products. Keeping categories separately avoids repeating category descriptions for every menu item. |
+| MENU_ITEMS | Stores the cafe products, their category, names, variants, selling prices and status. It separates product information from sales transactions. |
+| INVENTORY_ITEMS | Stores ingredients and other stock items, including their units of measurement, available quantities and reorder levels. |
+| RECIPES | Connects menu items to the inventory ingredients they require. It resolves the many-to-many relationship between menu items and inventory items and stores the quantity required for each ingredient. |
+| SALES | Stores the main information about each completed sale, including its outlet, receipt number, date, amounts, payment method and loyalty-card status. |
+| SALE_ITEMS | Stores the individual menu items associated with a sale. It resolves the many-to-many relationship between sales and menu items. |
+| STOCK_MOVEMENTS | Records changes in inventory quantities, providing a history of stock increases and decreases. |
+| SUPPLIERS | Stores supplier contact and identification information separately from purchase records. |
+| SUPPLIER_ITEMS | Records which suppliers provide which inventory items, including supplier prices and lead times. It resolves the many-to-many relationship between suppliers and inventory items. |
+| PURCHASE_ORDERS | Stores the main information about orders placed with suppliers, including order dates, delivery dates, status and total cost. |
+| PURCHASE_ORDER_LINES | Stores the individual inventory items and quantities included in each purchase order. It separates order-level information from item-level details. |
+| WASTE_RECORDS | Records inventory items that are wasted, including the quantity, date and reason. This supports waste monitoring and inventory accountability. |
+| OUTLETS | Stores the cafe outlet identification details separately so that sales can be associated with the correct outlet. |
+
+### Normalization to Third Normal Form (3NF)
+
+The BeanTrack database is designed to follow Third Normal Form (3NF).
+
+**First Normal Form (1NF):**
+- Each table has a primary key.
+- Each column stores a single value.
+- Repeating groups and multi-valued attributes are avoided in the permanent relational tables.
+
+**Second Normal Form (2NF):**
+- Tables are in 1NF.
+- Non-key attributes depend on the whole primary key.
+- The junction tables RECIPES and SUPPLIER_ITEMS use composite primary keys, and their descriptive attributes depend on the complete key.
+
+**Third Normal Form (3NF):**
+- Tables are in 2NF.
+- Non-key attributes depend on the key, the whole key and nothing but the key.
+- Category details are stored in PRODUCT_CATEGORIES rather than repeated in MENU_ITEMS.
+- Supplier details are stored in SUPPLIERS rather than repeatedly stored in purchase records.
+- Outlet details are stored in OUTLETS rather than repeated in SALES.
+
+The PURCHASE_ORDERS table also stores SUPPLIER_NAME_AT_ORDER so that the supplier name remains available as a historical reference if the supplier record is later deleted. This is a deliberate historical snapshot, not a replacement for the supplier master record.
+
+### Primary Key Design
+
+Each main table uses a primary key to uniquely identify its records. Numeric generated identifiers are used for the main entities. The junction tables RECIPES and SUPPLIER_ITEMS use composite primary keys because each record represents a unique combination of two related entities.
+
+### Many-to-Many Relationships
+
+The following many-to-many relationships are resolved using junction tables:
+
+- MENU_ITEMS and INVENTORY_ITEMS are connected through RECIPES.
+- SALES and MENU_ITEMS are connected through SALE_ITEMS.
+- SUPPLIERS and INVENTORY_ITEMS are connected through SUPPLIER_ITEMS.
+
+This design avoids storing multiple values in one column and supports relational integrity.
+
+## 2. Foreign-Key Referential Action Decisions
+
+BeanTrack uses three referential actions: ON DELETE CASCADE, ON DELETE SET NULL and NO ACTION. Each action is selected according to the relationship and the importance of preserving historical records.
+
+| Foreign key | Parent table | Delete rule | Justification |
+|---|---|---|---|
+| MENU_ITEMS.FK_MENU_CATEGORY | PRODUCT_CATEGORIES | NO ACTION | A category cannot be deleted while menu items still refer to it. This prevents menu items from losing their category. |
+| PURCHASE_ORDERS.FK_PO_SUPPLIER | SUPPLIERS | ON DELETE SET NULL | A supplier may be deleted without deleting its purchase-order history. The supplier reference becomes NULL, while SUPPLIER_NAME_AT_ORDER preserves the supplier name recorded when the order was created. |
+| PURCHASE_ORDER_LINES.FK_POL_INVENTORY | INVENTORY_ITEMS | NO ACTION | An inventory item cannot be deleted while it is referenced by a purchase-order line. This protects purchasing records. |
+| PURCHASE_ORDER_LINES.FK_POL_PO | PURCHASE_ORDERS | NO ACTION | A purchase order cannot be deleted while it contains order lines. This protects the order details. |
+| RECIPES.FK_RECIPES_INVENTORY | INVENTORY_ITEMS | ON DELETE CASCADE | Recipe ingredient records are dependent on their inventory item. If an inventory item is deleted, its associated recipe links are also deleted. |
+| RECIPES.FK_RECIPES_MENU | MENU_ITEMS | ON DELETE CASCADE | Recipe ingredient links are dependent on the menu item. Deleting a menu item also deletes its recipe links. |
+| SALES.FK_SALES_OUTLET | OUTLETS | NO ACTION | An outlet cannot be deleted while sales records refer to it. This preserves sales history. |
+| SALE_ITEMS.FK_SALEITEM_MENU | MENU_ITEMS | NO ACTION | A menu item cannot be deleted while it appears in recorded sale details. This protects transaction history. |
+| SALE_ITEMS.FK_SALEITEM_SALE | SALES | NO ACTION | A sale cannot be deleted while its sale-item details exist. This protects transaction records. |
+| STOCK_MOVEMENTS.FK_STOCK_INVENTORY | INVENTORY_ITEMS | NO ACTION | An inventory item cannot be deleted while stock movement records refer to it. This preserves stock history. |
+| SUPPLIER_ITEMS.FK_SUPITEM_INVENTORY | INVENTORY_ITEMS | ON DELETE CASCADE | Supplier-item links depend on the inventory item. Deleting the inventory item removes its associated supplier links. |
+| SUPPLIER_ITEMS.FK_SUPITEM_SUPPLIER | SUPPLIERS | ON DELETE CASCADE | Supplier-item links depend on the supplier. Deleting the supplier removes its associated supplier-item links. |
+| WASTE_RECORDS.FK_WASTE_INVENTORY | INVENTORY_ITEMS | NO ACTION | An inventory item cannot be deleted while waste records refer to it. This preserves waste history. |
+
+### Summary of Referential Actions
+
+- ON DELETE CASCADE: 4 foreign keys.
+- ON DELETE SET NULL: 1 foreign key.
+- NO ACTION: 8 foreign keys.
+
+The NO ACTION rule prevents deletion of a parent record when dependent records exist. ON DELETE CASCADE is used for dependent junction records that should not remain without their parent. ON DELETE SET NULL is used for purchase orders because historical orders should remain available even if their supplier record is removed.
+
+Oracle does not support ON UPDATE CASCADE. Primary-key values are therefore not updated through cascading foreign-key actions.
+
+## 3. Constraint Design
+
+BeanTrack uses named constraints to protect the accuracy and consistency of the database.
+
+### Primary Key Constraints
+
+Primary keys uniquely identify each record and prevent duplicate or NULL key values.
+
+### Foreign Key Constraints
+
+Foreign keys maintain valid relationships between parent and child tables and prevent orphan records.
+
+### UNIQUE Constraints
+
+UNIQUE constraints prevent duplicate values in columns or combinations of columns that must remain unique. Examples include:
+
+- PRODUCT_CATEGORIES.CATEGORY_NAME
+- OUTLETS.OUTLET_CODE
+- SUPPLIERS.EMAIL
+- SALES (OUTLET_ID, SOURCE_RECEIPT_NUMBER)
+
+### CHECK Constraints
+
+CHECK constraints restrict values to valid conditions. Examples include:
+
+- Inventory quantities cannot be negative.
+- Menu selling prices cannot be negative.
+- Sale amounts must satisfy the total consistency rule.
+- Loyalty-card values must be either Y or N.
+- Quantities and other monetary values must satisfy their defined non-negative rules.
+
+### DEFAULT Values
+
+DEFAULT values provide an automatic value when an INSERT statement does not supply one for a column. They help maintain consistent initial values for columns with defined defaults. A default does not replace a NOT NULL or CHECK constraint.
+
+All permanent table constraints were checked in Oracle and found ENABLED and VALIDATED.
+
+
 ## 8. Conclusion
 
 The BeanTrack physical data dictionary defines the structure and integrity rules for the Oracle database. It extends the logical design from Phase II by providing Oracle data types, column sizes, key definitions, constraints and referential actions.
