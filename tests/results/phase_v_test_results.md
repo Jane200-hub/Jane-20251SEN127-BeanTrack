@@ -121,4 +121,21 @@
 
 **Evidence:** `screenshots/06_supplier_price_test.png`
 
+### Test 7: Get Outlet Sales
+
+**Function:** FN_GET_OUTLET_SALES
+
+**Objective:** To verify that the function calculates the total sales amount for a selected outlet.
+
+**Actual Result:**
+- Outlet ID: 1
+- Outlet Name: SHOP001
+- Returned Total Sales: 644108000
+- Function executed successfully.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/07_outlet_sales_test.png`
+
+
 
