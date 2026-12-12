@@ -1,22 +1,34 @@
+/*
+Student Name: Kacyeye Igihozo Jane
+Student ID: 20251SEN127
+Group: B
+Project: BeanTrack - Smart Cafe Operations and Inventory Management System
+Phase IV - Task 9: Load Permanent Tables
+Purpose: Transfer cleaned product and transaction data into permanent tables.
 
--- ============================================================
--- Student Name: Kacyeye Igihozo Jane
--- Student ID: 20251SEN127
--- Group: B
--- Project: BeanTrack - Smart Cafe Operations and Inventory
--- Phase IV - Task 9: Load Permanent Tables
--- ============================================================
+IMPORTANT:
+This is a one-time data loading script.
+Do not execute it again after successful loading,
+because duplicate records may be created.
+*/
 
 SET SERVEROUTPUT ON;
+SET FEEDBACK ON;
+SET ECHO ON;
+SET PAGESIZE 100;
+SET LINESIZE 150;
 
 PROMPT ==========================================
 PROMPT BEANTRACK PERMANENT DATA LOADING
 PROMPT ==========================================
 
--- Confirm the current PDB
+-- Confirm the current PDB before loading data.
 SHOW CON_NAME;
 
--- 1. Load product categories
+-- =================================================
+-- 1. LOAD PRODUCT CATEGORIES
+-- =================================================
+
 INSERT INTO PRODUCT_CATEGORIES (
     CATEGORY_ID,
     CATEGORY_NAME,
@@ -34,7 +46,10 @@ FROM (
 
 PROMPT PRODUCT CATEGORIES LOADED
 
--- 2. Load outlets
+-- =================================================
+-- 2. LOAD OUTLETS
+-- =================================================
+
 INSERT INTO OUTLETS (
     OUTLET_ID,
     OUTLET_CODE,
@@ -52,7 +67,9 @@ FROM (
 
 PROMPT OUTLETS LOADED
 
--- 3. Load menu items
+-- =================================================
+-- 3. LOAD MENU ITEMS
+-- =================================================
 -- MENU_ITEM_ID is generated automatically by Oracle.
 
 INSERT INTO MENU_ITEMS (
@@ -78,8 +95,13 @@ JOIN PRODUCT_CATEGORIES C
 
 PROMPT MENU ITEMS LOADED
 
--- 4. Load sales transactions
+-- =================================================
+-- 4. LOAD SALES TRANSACTIONS
+-- =================================================
 -- SALE_ID is generated automatically by Oracle.
+-- TAX_AMOUNT is calculated as the difference between
+-- the rounded total and rounded net sales to maintain
+-- the sales total consistency constraint.
 
 INSERT INTO SALES (
     OUTLET_ID,
@@ -108,7 +130,20 @@ JOIN OUTLETS O
 
 PROMPT SALES TRANSACTIONS LOADED
 
--- 5. Display loading results
+-- =================================================
+-- 5. SALE ITEMS DATA LIMITATION
+-- =================================================
+-- The source dataset contains transaction-level item
+-- descriptions but does not provide reliable individual
+-- product quantities and selling prices for every item.
+-- Therefore, SALE_ITEMS is not populated with fabricated
+-- records. It remains available for future operational use.
+
+PROMPT SALE_ITEMS NOT POPULATED DUE TO SOURCE DATA LIMITATION
+
+-- =================================================
+-- 6. DISPLAY PERMANENT TABLE LOADING RESULTS
+-- =================================================
 
 PROMPT ==========================================
 PROMPT PERMANENT TABLE LOADING RESULTS
@@ -132,6 +167,18 @@ UNION ALL
 
 SELECT 'SALES', COUNT(*)
 FROM SALES;
+
+-- =================================================
+-- 7. VERIFY SALES TOTAL CONSISTENCY
+-- =================================================
+
+PROMPT ==========================================
+PROMPT SALES TOTAL VALIDATION
+PROMPT ==========================================
+
+SELECT COUNT(*) AS INVALID_SALES_TOTALS
+FROM SALES
+WHERE ABS(TOTAL_AMOUNT - (NET_SALES_AMOUNT + TAX_AMOUNT)) > 0.01;
 
 PROMPT ==========================================
 PROMPT TASK 9 LOADING COMPLETED
