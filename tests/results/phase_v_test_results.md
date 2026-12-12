@@ -105,3 +105,20 @@
 
 **Evidence:** `screenshots/05_stock_status_test.png`
 
+### Test 6: Get Supplier Price
+
+**Function:** FN_GET_SUPPLIER_PRICE
+
+**Objective:** To verify that the function retrieves the correct price for an inventory item from a supplier.
+
+**Actual Result:**
+- Supplier ID: 1
+- Inventory Item ID: 2
+- Returned Supplier Price: 1100
+- Function executed successfully.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/06_supplier_price_test.png`
+
+
