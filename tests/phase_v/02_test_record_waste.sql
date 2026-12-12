@@ -1,0 +1,52 @@
+
+/*
+Student Name: Kacyeye Igihozo Jane
+Student ID: 20251SEN127
+Group: B
+Project: BeanTrack - Smart Cafe Operations and Inventory Management System
+Description: Tests the record waste procedure.
+*/
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    V_ITEM_ID INVENTORY_ITEMS.INVENTORY_ITEM_ID%TYPE;
+    V_OLD_BALANCE INVENTORY_ITEMS.QUANTITY_ON_HAND%TYPE;
+    V_NEW_BALANCE NUMBER;
+    V_WASTE_QTY NUMBER := 2;
+BEGIN
+    SELECT INVENTORY_ITEM_ID, QUANTITY_ON_HAND
+    INTO V_ITEM_ID, V_OLD_BALANCE
+    FROM INVENTORY_ITEMS
+    WHERE STATUS = 'ACTIVE'
+      AND QUANTITY_ON_HAND >= V_WASTE_QTY
+      AND ROWNUM = 1;
+
+    DBMS_OUTPUT.PUT_LINE('Test: Record Waste');
+    DBMS_OUTPUT.PUT_LINE('Original balance: ' || V_OLD_BALANCE);
+
+    PR_RECORD_WASTE(
+        P_INVENTORY_ITEM_ID => V_ITEM_ID,
+        P_QUANTITY_WASTED => V_WASTE_QTY,
+        P_REASON => 'PHASE V TEST',
+        P_NOTES => 'Controlled waste procedure test',
+        P_NEW_BALANCE => V_NEW_BALANCE
+    );
+
+    DBMS_OUTPUT.PUT_LINE('New balance: ' || V_NEW_BALANCE);
+
+    IF V_NEW_BALANCE = V_OLD_BALANCE - V_WASTE_QTY THEN
+        DBMS_OUTPUT.PUT_LINE('TEST RESULT: PASSED');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('TEST RESULT: FAILED');
+    END IF;
+
+    ROLLBACK;
+    DBMS_OUTPUT.PUT_LINE('Test changes rolled back.');
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        DBMS_OUTPUT.PUT_LINE('TEST ERROR: ' || SQLERRM);
+END;
+/
