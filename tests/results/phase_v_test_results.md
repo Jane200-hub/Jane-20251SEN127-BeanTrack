@@ -240,3 +240,16 @@
 **Status:** PASSED
 
 **Evidence:** `screenshots/14_previous_sale_comparison_test.png`
+### Test 15: Average Sales Comparison
+**Window Function:** AVG() OVER()
+
+**Objective:** To compare individual sales with the average sales of their outlet.
+
+**Actual Result:**
+- Sales records were retrieved successfully.
+- Average sales were calculated for each outlet.
+- Individual sales were classified as above, below or equal to the outlet average.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/15_average_sales_comparison_test.png`
