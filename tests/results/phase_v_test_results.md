@@ -1,0 +1,60 @@
+
+# BeanTrack Phase V Test Results
+
+**Student Name:** Kacyeye Igihozo Jane  
+**Student ID:** 20251SEN127  
+**Group:** B  
+**Project:** BeanTrack - Smart Cafe Operations and Inventory Management System  
+**PDB:** B_20251SEN127_JANE_BEAN_DB
+
+---
+
+## 1. Procedure Tests
+
+### Test 1: Stock Adjustment
+
+**Procedure:** PR_ADJUST_STOCK
+
+**Objective:** To verify that the procedure correctly increases an inventory item's quantity and records the stock adjustment.
+
+**Expected Result:** The inventory balance should increase by 5 units.
+
+**Actual Result:**
+- Original stock balance: 51
+- Quantity added: 5
+- New stock balance: 56
+- Test changes were rolled back successfully.
+
+**Status:** PASS
+
+**Evidence:** `screenshots/01_stock_adjustment_test.png`
+
+### Test 2: Record Waste
+
+**Procedure:** PR_RECORD_WASTE
+
+**Objective:** Pending.
+
+**Expected Result:** Pending.
+
+**Actual Result:** Pending.
+
+**Status:** PENDING
+
+---
+
+## 2. Function Tests
+
+Pending.
+
+## 3. Package Tests
+
+Pending.
+
+## 4. Exception Handling Tests
+
+Pending.
+
+## 5. Summary
+
+Testing is in progress. Results will be updated as each test is completed.
