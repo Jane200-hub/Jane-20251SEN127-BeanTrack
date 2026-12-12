@@ -155,5 +155,32 @@
 
 **Evidence:** `screenshots/08_stock_availability_test.png`
 
+### Test 9: BeanTrack Operations Package
+**Package:** PKG_BEANTRACK_OPERATIONS
 
+**Objective:** To verify that the BeanTrack operations package correctly calls its functions.
+
+**Actual Result:**
+- Inventory Item ID: 2
+- Package function executed successfully.
+- Returned stock status: IN_STOCK.
+- Package test completed successfully.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/09_beantrack_package_test.png`
+### Test 10: Invalid Stock Adjustment
+**Procedure:** PR_ADJUST_STOCK
+
+**Objective:** To verify that the procedure rejects stock adjustments that would result in a negative inventory balance.
+
+**Actual Result:**
+- An invalid stock adjustment was attempted.
+- The procedure rejected the adjustment.
+- Expected error code: ORA-20002.
+- Exception handling worked correctly.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/10_invalid_stock_adjustment_test.png`
 
