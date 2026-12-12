@@ -3,6 +3,9 @@ Student Name: Kacyeye Igihozo Jane
 Student ID: 20251SEN127
 Group: B
 Project: BeanTrack - Smart Cafe Operations and Inventory Management System
+Course: INSY 8311 - Database Development with PL/SQL
+Phase: IV - Task 6
+Database: B_20251SEN127_JANE_BEAN_DB
 Script: 04_views.sql
 Purpose: Create, explain and test three database views.
 */
@@ -62,7 +65,7 @@ GROUP BY
     s.PAYMENT_METHOD;
 
 
--- VIEW 3: PROTECTED OUTLET VIEW
+-- -- VIEW 3: READ-ONLY OUTLET VIEW
 -- Purpose: Displays outlet information but prevents
 -- INSERT, UPDATE and DELETE through this view.
 
