@@ -71,9 +71,22 @@
 **Evidence:** `screenshots/03_receive_purchase_test.png`
 
 
-## 4. Exception Handling Tests
 
-Pending.
+### Test 4: Check Reorder Items
+
+**Procedure:** PR_CHECK_REORDER_ITEMS
+
+**Objective:** To verify that the procedure identifies active inventory items that have reached or fallen below their reorder levels.
+
+**Actual Result:**
+- Procedure executed successfully.
+- No inventory items currently require replenishment.
+- Total items requiring reorder: 0.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/04_reorder_items_test.png`
+
 
 ## 5. Summary
 
