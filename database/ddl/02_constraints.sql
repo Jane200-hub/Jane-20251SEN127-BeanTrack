@@ -4,6 +4,9 @@ Student Name: Kacyeye Igihozo Jane
 Student ID: 20251SEN127
 Group: B
 Project: BeanTrack - Smart Cafe Operations and Inventory Management System
+Course: INSY 8311 - Database Development with PL/SQL
+Phase: IV - Task 4
+Database: B_20251SEN127_JANE_BEAN_DB
 Script: 02_constraints.sql
 Purpose: Add foreign keys, unique constraints and business check constraints.
 */
