@@ -198,3 +198,17 @@
 **Status:** PASSED
 
 **Evidence:** `screenshots/11_transaction_rollback_test.png`
+
+### Test 12: Sales Ranking by Outlet
+**Window Function:** RANK()
+
+**Objective:** To rank outlets according to their total sales.
+
+**Actual Result:**
+- Three outlets were included in the ranking.
+- Total sales were calculated for each outlet.
+- Outlets were ranked in descending order of total sales.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/12_sales_ranking_test.png`
