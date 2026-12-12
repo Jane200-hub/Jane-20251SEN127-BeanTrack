@@ -4,6 +4,9 @@ Student Name: Kacyeye Igihozo Jane
 Student ID: 20251SEN127
 Group: B
 Project: BeanTrack - Smart Cafe Operations and Inventory Management System
+Course: INSY 8311 - Database Development with PL/SQL
+Phase: IV - Task 5
+Database: B_20251SEN127_JANE_BEAN_DB
 Script: 03_indexes.sql
 Purpose: Create indexes for foreign keys and frequently searched columns.
 Tablespace: BEAN_IDX
