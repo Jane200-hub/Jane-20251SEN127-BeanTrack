@@ -1,0 +1,21 @@
+-- =====================================================
+-- Name: Kacyeye Igihozo Jane
+-- Student ID: 20251SEN127
+-- Group: B
+-- Project: BeanTrack
+-- Phase: VI - General Auditing
+-- =====================================================
+
+CREATE TABLE BEANTRACK_AUDIT_LOG (
+    AUDIT_ID NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    USER_NAME VARCHAR2(128) NOT NULL,
+    ACTION_DATE TIMESTAMP DEFAULT SYSTIMESTAMP,
+    TABLE_NAME VARCHAR2(128) NOT NULL,
+    OPERATION VARCHAR2(10) NOT NULL,
+    ACTION_RESULT VARCHAR2(10) NOT NULL,
+    ERROR_MESSAGE VARCHAR2(4000),
+    CONSTRAINT CK_AUDIT_OPERATION
+        CHECK (OPERATION IN ('INSERT', 'UPDATE', 'DELETE')),
+    CONSTRAINT CK_AUDIT_RESULT
+        CHECK (ACTION_RESULT IN ('ALLOWED', 'DENIED'))
+);
