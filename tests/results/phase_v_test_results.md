@@ -184,3 +184,17 @@
 
 **Evidence:** `screenshots/10_invalid_stock_adjustment_test.png`
 
+### Test 11: Transaction Rollback
+**Procedure:** PR_ADJUST_STOCK
+
+**Objective:** To verify that an unsuccessful stock adjustment does not change the inventory balance.
+
+**Actual Result:**
+- Stock balance was recorded before the test.
+- An invalid adjustment was rejected.
+- Transaction rollback was executed.
+- Stock balance remained unchanged.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/11_transaction_rollback_test.png`
