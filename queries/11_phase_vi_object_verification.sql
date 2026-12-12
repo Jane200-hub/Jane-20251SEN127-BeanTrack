@@ -1,0 +1,23 @@
+
+/*
+Student: Kacyeye Igihozo Jane
+Student ID: 20251SEN127
+Group: B
+Project: BeanTrack - Smart Cafe Operations and Inventory Management System
+Description: Verification of Phase VI database objects.
+*/
+
+SELECT OBJECT_NAME, OBJECT_TYPE, STATUS
+FROM USER_OBJECTS
+WHERE OBJECT_NAME IN (
+    'HOLIDAYS',
+    'BEANTRACK_AUDIT_LOG',
+    'BEANTRACK_TEST_CONTEXT',
+    'FN_CHECK_EMPLOYEE_RESTRICTION',
+    'PR_LOG_AUDIT_ATTEMPT',
+    'TRG_INVENTORY_COMPOUND_RESTRICTION',
+    'TRG_PREVENT_NEGATIVE_STOCK',
+    'TRG_INVENTORY_AUDIT',
+    'PKG_BEANTRACK_TEST_CLOCK'
+)
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
