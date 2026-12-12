@@ -137,5 +137,23 @@
 
 **Evidence:** `screenshots/07_outlet_sales_test.png`
 
+### Test 8: Check Stock Availability
+
+**Function:** FN_CHECK_STOCK_AVAILABILITY
+
+**Objective:** To verify that the function checks whether the available inventory quantity is sufficient for a requested quantity.
+
+**Actual Result:**
+- Inventory Item ID: 2
+- Item: DEMO - Arabica Coffee Beans SKU 001
+- Required Quantity: 5
+- Stock Available: YES
+- Returned Value: 1
+- Function executed successfully.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/08_stock_availability_test.png`
+
 
 
