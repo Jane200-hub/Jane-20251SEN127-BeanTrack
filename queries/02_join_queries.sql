@@ -1,0 +1,71 @@
+/*
+Student Name: Kacyeye Igihozo Jane
+Student ID: 20251SEN127
+Group: B
+Project: BeanTrack - Smart Cafe Operations and Inventory Management System
+File: 02_join_queries.sql
+Purpose: Demonstrate INNER JOIN and LEFT JOIN operations.
+*/
+
+SET ECHO ON;
+SET FEEDBACK ON;
+SET PAGESIZE 100;
+SET LINESIZE 180;
+
+PROMPT ==========================================
+PROMPT JOIN QUERIES
+PROMPT ==========================================
+
+-- 1. Display menu items together with their categories.
+SELECT
+    M.MENU_ITEM_ID,
+    M.ITEM_NAME,
+    M.VARIANT,
+    C.CATEGORY_NAME,
+    M.SELLING_PRICE
+FROM MENU_ITEMS M
+INNER JOIN PRODUCT_CATEGORIES C
+    ON M.CATEGORY_ID = C.CATEGORY_ID
+ORDER BY C.CATEGORY_NAME, M.ITEM_NAME;
+
+-- 2. Display sales together with their outlet information.
+SELECT
+    S.SALE_ID,
+    S.SALE_DATE,
+    O.OUTLET_NAME,
+    S.PAYMENT_METHOD,
+    S.TOTAL_AMOUNT
+FROM SALES S
+INNER JOIN OUTLETS O
+    ON S.OUTLET_ID = O.OUTLET_ID
+ORDER BY S.SALE_DATE DESC;
+
+-- 3. Display purchase orders and their supplier information.
+SELECT
+    P.PURCHASE_ORDER_ID,
+    P.SUPPLIER_NAME_AT_ORDER,
+    S.SUPPLIER_NAME AS CURRENT_SUPPLIER_NAME,
+    P.ORDER_DATE,
+    P.STATUS,
+    P.TOTAL_COST
+FROM PURCHASE_ORDERS P
+LEFT JOIN SUPPLIERS S
+    ON P.SUPPLIER_ID = S.SUPPLIER_ID
+ORDER BY P.ORDER_DATE DESC;
+
+-- 4. Display inventory items and their recipe usage.
+SELECT
+    I.INVENTORY_ITEM_ID,
+    I.ITEM_NAME,
+    R.MENU_ITEM_ID,
+    M.ITEM_NAME AS MENU_ITEM_NAME,
+    R.QUANTITY_REQUIRED,
+    R.UNIT_OF_MEASURE
+FROM INVENTORY_ITEMS I
+LEFT JOIN RECIPES R
+    ON I.INVENTORY_ITEM_ID = R.INVENTORY_ITEM_ID
+LEFT JOIN MENU_ITEMS M
+    ON R.MENU_ITEM_ID = M.MENU_ITEM_ID
+ORDER BY I.ITEM_NAME;
+
+PROMPT JOIN QUERIES COMPLETED
