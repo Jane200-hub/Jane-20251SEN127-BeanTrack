@@ -253,3 +253,16 @@
 **Status:** PASSED
 
 **Evidence:** `screenshots/15_average_sales_comparison_test.png`
+### Test 16: Final Phase V Verification
+
+**Objective:** To verify that all Phase V PL/SQL objects are valid and the database is accessible.
+
+**Actual Result:**
+- Correct BeanTrack PDB confirmed.
+- Procedures, functions and package objects checked.
+- Invalid database objects checked.
+- Main database table counts retrieved successfully.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/16_final_phase_v_verification.png`
