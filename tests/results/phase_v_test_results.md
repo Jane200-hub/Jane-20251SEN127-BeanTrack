@@ -212,3 +212,17 @@
 **Status:** PASSED
 
 **Evidence:** `screenshots/12_sales_ranking_test.png`
+### Test 13: Running Sales Total
+**Window Function:** SUM() OVER()
+
+**Objective:** To calculate cumulative sales totals for each outlet.
+
+**Actual Result:**
+- Sales records were retrieved successfully.
+- Running totals were calculated for each outlet.
+- Results were ordered by sale date and sale ID.
+- First 20 rows displayed successfully.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/13_running_sales_total_test.png`
