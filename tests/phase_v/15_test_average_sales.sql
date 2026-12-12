@@ -1,0 +1,30 @@
+/*
+Student Name: Kacyeye Igihozo Jane
+Student ID: 20251SEN127
+Group: B
+Project: BeanTrack
+Description: Tests average sales comparison.
+*/
+
+SELECT
+    OUTLET_ID,
+    SALE_ID,
+    SALE_DATE,
+    TOTAL_AMOUNT,
+    ROUND(
+        AVG(TOTAL_AMOUNT) OVER (
+            PARTITION BY OUTLET_ID
+        ), 2
+    ) AS OUTLET_AVERAGE,
+    CASE
+        WHEN TOTAL_AMOUNT >
+             AVG(TOTAL_AMOUNT) OVER (PARTITION BY OUTLET_ID)
+        THEN 'ABOVE AVERAGE'
+        WHEN TOTAL_AMOUNT <
+             AVG(TOTAL_AMOUNT) OVER (PARTITION BY OUTLET_ID)
+        THEN 'BELOW AVERAGE'
+        ELSE 'EQUAL TO AVERAGE'
+    END AS SALES_COMPARISON
+FROM SALES
+ORDER BY OUTLET_ID, SALE_DATE, SALE_ID
+FETCH FIRST 20 ROWS ONLY;
