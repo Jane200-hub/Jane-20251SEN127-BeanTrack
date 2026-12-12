@@ -88,6 +88,20 @@
 **Evidence:** `screenshots/04_reorder_items_test.png`
 
 
-## 5. Summary
 
-Testing is in progress. Results will be updated as each test is completed.
+### Test 5: Get Stock Status
+
+**Function:** FN_GET_STOCK_STATUS
+
+**Objective:** To verify that the function correctly identifies the current stock status of an inventory item.
+
+**Actual Result:**
+- Inventory Item ID: 2
+- Item: DEMO - Arabica Coffee Beans SKU 001
+- Returned Status: IN_STOCK
+- Function executed successfully.
+
+**Status:** PASSED
+
+**Evidence:** `screenshots/05_stock_status_test.png`
+
