@@ -14,134 +14,201 @@ from db_connection import (
 )
 
 
-# --------------------------------------------------
-# PAGE CONFIGURATION
-# --------------------------------------------------
+# ==================================================
+# 1. PAGE CONFIGURATION
+# ==================================================
 
 st.set_page_config(
     page_title="BeanTrack | Cafe Management",
     page_icon="☕",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 
-# --------------------------------------------------
-# CUSTOM STYLING
-# --------------------------------------------------
+# ==================================================
+# 2. CUSTOM DESIGN
+# ==================================================
 
 st.markdown("""
 <style>
-    .stApp {
-        background-color: #f7f3ef;
-    }
 
-    h1, h2, h3, h4 {
-        color: #4b2e24 !important;
-    }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
-    p, label, span, div {
-        color: inherit;
-    }
+.stApp {
+    background-color: #F7F4EF;
+    font-family: 'DM Sans', sans-serif;
+}
 
-    .main-title {
-        background-color: #4b2e24;
-        padding: 28px;
-        border-radius: 12px;
-        color: white !important;
-        margin-bottom: 20px;
-    }
+[data-testid="stSidebar"] {
+    background-color: #34231D;
+}
 
-    .main-title h1 {
-        color: white !important;
-        margin-bottom: 8px;
-    }
+[data-testid="stSidebar"] * {
+    color: #F7F0E8 !important;
+}
 
-    .main-title p {
-        color: #f5e9df !important;
-    }
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    padding: 8px;
+    border-radius: 8px;
+}
 
-    .metric-card {
-        background-color: white;
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid #e4d5ca;
-        text-align: center;
-        min-height: 115px;
-    }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background-color: #594034;
+}
 
-    .metric-card h3 {
-        color: #795548 !important;
-        font-size: 15px;
-        margin-bottom: 10px;
-    }
+h1, h2, h3 {
+    color: #3F2B23 !important;
+}
 
-    .metric-card h2 {
-        color: #4b2e24 !important;
-        font-size: 28px;
-        margin: 0;
-    }
+p, label {
+    color: #59483F;
+}
 
-    .stButton button {
-        background-color: #6f4e37;
-        color: white !important;
-        border-radius: 7px;
-        border: none;
-        font-weight: bold;
-    }
+.main-title {
+    background: linear-gradient(115deg, #3B2922, #76513C);
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(55, 35, 25, 0.10);
+}
 
-    .stButton button:hover {
-        background-color: #4b2e24;
-        color: white !important;
-    }
+.main-title h1 {
+    font-family: 'Playfair Display', serif;
+    color: #FFFFFF !important;
+    font-size: 34px;
+    margin-bottom: 5px;
+}
 
-    [data-testid="stTabs"] button {
-        color: #4b2e24 !important;
-        font-weight: 600;
-    }
+.main-title p {
+    color: #F0E5DA !important;
+    font-size: 14px;
+    margin-bottom: 0;
+}
 
-    [data-testid="stDataFrame"] {
-        background-color: white;
-    }
+.section-heading {
+    color: #3F2B23;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 12px;
+    margin-bottom: 14px;
+}
 
-    [data-testid="stAlert"] {
-        border-radius: 8px;
-    }
+.metric-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E9DED4;
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 125px;
+    box-shadow: 0 3px 12px rgba(65, 43, 31, 0.04);
+}
+
+.metric-label {
+    color: #88766B;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.metric-value {
+    color: #3F2B23;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.metric-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.info-panel {
+    background-color: #FFFFFF;
+    border: 1px solid #E9DED4;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.stButton button {
+    background-color: #76513C;
+    color: white !important;
+    border-radius: 9px;
+    border: none;
+    min-height: 42px;
+    font-weight: 600;
+}
+
+.stButton button:hover {
+    background-color: #4A3025;
+    color: white !important;
+    border: none;
+}
+
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"],
+.stTextArea textarea {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+}
+
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
+    border-radius: 10px;
+}
+
+[data-testid="stTabs"] button {
+    color: #4A3025 !important;
+    font-weight: 600;
+}
+
+hr {
+    border-color: #E6D9CF;
+}
+
+footer {
+    visibility: hidden;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# PAGE HEADER
-# --------------------------------------------------
+# ==================================================
+# 3. HEADER
+# ==================================================
 
 st.markdown("""
 <div class="main-title">
     <h1>☕ BeanTrack</h1>
-    <p>Smart Cafe Operations and Inventory Management System</p>
-    <p>Manage stock, monitor waste and receive supplier deliveries.</p>
+    <p>SMART CAFE OPERATIONS & INVENTORY MANAGEMENT</p>
+    <p style="margin-top:12px;">
+        Manage your cafe operations with better visibility and control.
+    </p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# DATABASE CONNECTION
-# --------------------------------------------------
+# ==================================================
+# 4. DATABASE CONNECTION
+# ==================================================
 
 connection_ok, connection_message = test_connection()
 
 if connection_ok:
-    st.success(
-        f"Oracle Database Connected | PDB: {connection_message}"
-    )
+    st.sidebar.success("Oracle Database Connected")
+    st.sidebar.caption(f"PDB: {connection_message}")
 else:
-    st.error("Unable to connect to the Oracle database.")
+    st.sidebar.error("Database connection failed")
+    st.error("Unable to connect to the BeanTrack Oracle database.")
     st.code(str(connection_message))
     st.stop()
 
 
-# --------------------------------------------------
-# LOAD DASHBOARD DATA
-# --------------------------------------------------
+# ==================================================
+# 5. LOAD DATABASE INFORMATION
+# ==================================================
 
 try:
     inventory_columns, inventory_rows = get_inventory()
@@ -158,10 +225,6 @@ try:
         columns=low_stock_columns
     )
 
-    low_stock_count = len(low_stock_rows)
-
-    waste_count = get_total_waste_records()
-
     pending_columns, pending_rows = get_pending_purchase_orders()
 
     pending_df = pd.DataFrame(
@@ -169,116 +232,239 @@ try:
         columns=pending_columns
     )
 
+    waste_count = get_total_waste_records()
+
 except Exception as error:
-    st.error("Could not retrieve dashboard information.")
+    st.error("Unable to load information from Oracle.")
     st.exception(error)
     st.stop()
 
 
-# --------------------------------------------------
-# INVENTORY SUMMARY
-# --------------------------------------------------
+# ==================================================
+# 6. CALCULATE SUMMARY INFORMATION
+# ==================================================
 
-total_inventory = len(inventory_rows)
+total_inventory = len(inventory_df)
 
-if not inventory_df.empty and "STATUS" in inventory_df.columns:
+low_stock_count = len(low_stock_df)
+
+if not inventory_df.empty:
     active_items = (
-        inventory_df["STATUS"].astype(str).str.upper() == "ACTIVE"
-    ).sum()
+        inventory_df["STATUS"]
+        .astype(str)
+        .str.upper()
+        .eq("ACTIVE")
+        .sum()
+    )
 else:
     active_items = 0
 
-
-st.subheader("Dashboard Overview")
-
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.markdown(f"""
-    <div class="metric-card">
-        <h3>Total Inventory Items</h3>
-        <h2>{total_inventory}</h2>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col2:
-    st.markdown(f"""
-    <div class="metric-card">
-        <h3>Low Stock Items</h3>
-        <h2>{low_stock_count}</h2>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col3:
-    st.markdown(f"""
-    <div class="metric-card">
-        <h3>Active Items</h3>
-        <h2>{active_items}</h2>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col4:
-    st.markdown(f"""
-    <div class="metric-card">
-        <h3>Total Waste Records</h3>
-        <h2>{waste_count}</h2>
-    </div>
-    """, unsafe_allow_html=True)
+pending_orders_count = len(pending_df)
 
 
-# --------------------------------------------------
-# LOW-STOCK MONITORING
-# --------------------------------------------------
+# ==================================================
+# 7. SIDEBAR NAVIGATION
+# ==================================================
 
-st.divider()
-st.subheader("⚠️ Low-Stock Monitoring")
+st.sidebar.markdown("""
+<div style="padding: 15px 5px 25px 5px;">
+    <h2 style="color:#F4E8DC !important;
+    font-family:Georgia,serif;">☕ BeanTrack</h2>
+    <p style="color:#CDB9A9 !important;
+    font-size:12px;">CAFE MANAGEMENT SYSTEM</p>
+</div>
+""", unsafe_allow_html=True)
 
-st.write(
-    "Items whose available quantity has reached or fallen "
-    "below their reorder levels."
+page = st.sidebar.radio(
+    "MAIN MENU",
+    [
+        "Dashboard",
+        "Stock Adjustment",
+        "Waste Recording",
+        "Purchase Receiving",
+        "Inventory Records"
+    ],
+    label_visibility="visible"
 )
 
-if low_stock_df.empty:
-    st.success("No items currently require replenishment.")
-else:
-    st.warning(
-        f"{low_stock_count} inventory item(s) require attention."
+st.sidebar.divider()
+
+st.sidebar.markdown("""
+<p style="font-size:12px;color:#CDB9A9 !important;">
+    Database: Oracle 21c<br>
+    Application: BeanTrack<br>
+    Version: 1.0
+</p>
+""", unsafe_allow_html=True)
+
+
+# ==================================================
+# 8. DASHBOARD PAGE
+# ==================================================
+
+if page == "Dashboard":
+
+    st.markdown(
+        '<div class="section-heading">Dashboard Overview</div>',
+        unsafe_allow_html=True
     )
 
-    st.dataframe(
-        low_stock_df,
-        use_container_width=True,
-        hide_index=True
+    st.caption(
+        "A quick overview of your cafe inventory and operations."
     )
 
+    # SUMMARY CARDS
 
-# --------------------------------------------------
-# APPLICATION TABS
-# --------------------------------------------------
+    col1, col2, col3, col4 = st.columns(4)
 
-tab1, tab2, tab3, tab4 = st.tabs([
-    "Stock Adjustment",
-    "Waste Recording",
-    "Purchase Receiving",
-    "Inventory Records"
-])
+    metrics = [
+        (col1, "TOTAL INVENTORY", total_inventory, "📦"),
+        (col2, "LOW STOCK ITEMS", low_stock_count, "⚠️"),
+        (col3, "ACTIVE ITEMS", active_items, "☕"),
+        (col4, "WASTE RECORDS", waste_count, "♻️")
+    ]
+
+    for column, label, value, icon in metrics:
+
+        with column:
+
+            st.markdown(f"""
+            <div class="metric-card">
+                <div class="metric-icon">{icon}</div>
+                <div class="metric-label">{label}</div>
+                <div class="metric-value">{value:,}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+    st.write("")
+
+    # INVENTORY CHART AND ALERTS
+
+    left_column, right_column = st.columns([1.6, 1])
+
+    with left_column:
+
+        st.markdown(
+            '<div class="section-heading">Inventory Overview</div>',
+            unsafe_allow_html=True
+        )
+
+        if not inventory_df.empty:
+
+            chart_df = inventory_df[
+                ["ITEM_NAME", "QUANTITY_ON_HAND"]
+            ].copy()
+
+            chart_df["QUANTITY_ON_HAND"] = pd.to_numeric(
+                chart_df["QUANTITY_ON_HAND"],
+                errors="coerce"
+            )
+
+            chart_df = chart_df.dropna()
+
+            chart_df = chart_df.nlargest(
+                10,
+                "QUANTITY_ON_HAND"
+            )
+
+            chart_df = chart_df.set_index("ITEM_NAME")
+
+            st.bar_chart(
+                chart_df,
+                height=300,
+                color="#8B6248"
+            )
+
+            st.caption(
+                "Showing up to 10 items with the highest stock quantities."
+            )
+
+        else:
+            st.info("No inventory information available.")
+
+    with right_column:
+
+        st.markdown(
+            '<div class="section-heading">Stock Alerts</div>',
+            unsafe_allow_html=True
+        )
+
+        if low_stock_df.empty:
+
+            st.success("All inventory items are above their reorder levels.")
+
+            st.markdown("""
+            <div class="info-panel">
+                <h3 style="color:#4B6B50 !important;">✓ Inventory Healthy</h3>
+                <p>No items currently require replenishment.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        else:
+
+            st.warning(
+                f"{low_stock_count} item(s) require replenishment."
+            )
+
+            st.dataframe(
+                low_stock_df,
+                use_container_width=True,
+                hide_index=True
+            )
+
+        st.markdown(
+            '<div class="section-heading">Purchase Orders</div>',
+            unsafe_allow_html=True
+        )
+
+        st.metric(
+            "Orders awaiting receipt",
+            pending_orders_count
+        )
+
+    # RECENT INVENTORY RECORDS
+
+    st.divider()
+
+    st.markdown(
+        '<div class="section-heading">Inventory Summary</div>',
+        unsafe_allow_html=True
+    )
+
+    if not inventory_df.empty:
+
+        st.dataframe(
+            inventory_df.head(10),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.caption("Showing the first 10 inventory records.")
+
+    else:
+
+        st.info("There are no inventory records to display.")
 
 
-# --------------------------------------------------
-# TAB 1: STOCK ADJUSTMENT
-# --------------------------------------------------
+# ==================================================
+# 9. STOCK ADJUSTMENT PAGE
+# ==================================================
 
-with tab1:
+elif page == "Stock Adjustment":
 
-    st.subheader("Stock Adjustment")
+    st.markdown(
+        '<div class="section-heading">Stock Adjustment</div>',
+        unsafe_allow_html=True
+    )
 
     st.write(
-        "Increase or decrease inventory through the "
-        "Oracle stock adjustment procedure."
+        "Update available inventory using the Oracle stock adjustment procedure."
     )
 
     if inventory_df.empty:
-        st.info("No inventory records available.")
+
+        st.info("No inventory items are available.")
+
     else:
 
         item_options = {
@@ -286,6 +472,8 @@ with tab1:
             int(row["INVENTORY_ITEM_ID"])
             for _, row in inventory_df.iterrows()
         }
+
+        st.markdown('<div class="info-panel">', unsafe_allow_html=True)
 
         with st.form("stock_adjustment_form"):
 
@@ -302,25 +490,29 @@ with tab1:
             )
 
             reference = st.text_input(
-                "Reason / Reference",
-                placeholder="Enter reason for adjustment"
+                "Reason for Adjustment",
+                placeholder="Example: Stock correction"
             )
 
-            stock_submit = st.form_submit_button(
-                "Adjust Stock",
+            submitted = st.form_submit_button(
+                "Save Stock Adjustment",
                 use_container_width=True
             )
 
-            if stock_submit:
+            if submitted:
 
                 if quantity_change == 0:
+
                     st.error("Quantity change cannot be zero.")
 
                 elif not reference.strip():
-                    st.error("Please provide a reason or reference.")
+
+                    st.error("Please provide a reason.")
 
                 else:
+
                     try:
+
                         item_id = item_options[selected_item]
 
                         new_balance = adjust_stock(
@@ -330,31 +522,39 @@ with tab1:
                         )
 
                         st.success(
-                            f"Stock adjusted successfully. "
+                            f"Stock updated successfully. "
                             f"New balance: {new_balance}"
                         )
 
                         st.rerun()
 
                     except Exception as error:
+
                         st.error("Stock adjustment failed.")
                         st.exception(error)
 
+        st.markdown('</div>', unsafe_allow_html=True)
 
-# --------------------------------------------------
-# TAB 2: WASTE RECORDING
-# --------------------------------------------------
 
-with tab2:
+# ==================================================
+# 10. WASTE RECORDING PAGE
+# ==================================================
 
-    st.subheader("Waste Recording")
+elif page == "Waste Recording":
+
+    st.markdown(
+        '<div class="section-heading">Waste Management</div>',
+        unsafe_allow_html=True
+    )
 
     st.write(
-        "Record damaged, expired or otherwise wasted inventory."
+        "Record wasted inventory and update stock through Oracle PL/SQL."
     )
 
     if inventory_df.empty:
-        st.info("No inventory records available.")
+
+        st.info("No inventory items are available.")
+
     else:
 
         item_options = {
@@ -367,8 +567,7 @@ with tab2:
 
             selected_item = st.selectbox(
                 "Select Inventory Item",
-                list(item_options.keys()),
-                key="waste_item"
+                list(item_options.keys())
             )
 
             quantity_wasted = st.number_input(
@@ -392,17 +591,18 @@ with tab2:
 
             notes = st.text_area(
                 "Additional Notes",
-                placeholder="Enter additional details if necessary"
+                placeholder="Enter additional details"
             )
 
-            waste_submit = st.form_submit_button(
+            submitted = st.form_submit_button(
                 "Record Waste",
                 use_container_width=True
             )
 
-            if waste_submit:
+            if submitted:
 
                 try:
+
                     item_id = item_options[selected_item]
 
                     new_balance = record_waste(
@@ -420,30 +620,36 @@ with tab2:
                     st.rerun()
 
                 except Exception as error:
+
                     st.error("Waste recording failed.")
                     st.exception(error)
 
 
-# --------------------------------------------------
-# TAB 3: PURCHASE RECEIVING
-# --------------------------------------------------
+# ==================================================
+# 11. PURCHASE RECEIVING PAGE
+# ==================================================
 
-with tab3:
+elif page == "Purchase Receiving":
 
-    st.subheader("Purchase Receiving")
+    st.markdown(
+        '<div class="section-heading">Purchase Receiving</div>',
+        unsafe_allow_html=True
+    )
 
     st.write(
-        "Receive supplier deliveries and update inventory "
-        "through the Oracle purchase receiving procedure."
+        "Receive supplier deliveries and update inventory."
     )
 
     if pending_df.empty:
 
-        st.info("There are currently no purchase orders awaiting receipt.")
+        st.success("There are currently no pending purchase orders.")
 
     else:
 
-        st.write("Purchase Orders Awaiting Receipt")
+        st.markdown(
+            '<div class="section-heading">Pending Deliveries</div>',
+            unsafe_allow_html=True
+        )
 
         st.dataframe(
             pending_df,
@@ -451,54 +657,58 @@ with tab3:
             hide_index=True
         )
 
-        if "PURCHASE_ORDER_ID" in pending_df.columns:
+        order_options = [
+            int(order_id)
+            for order_id in pending_df["PURCHASE_ORDER_ID"]
+        ]
 
-            order_options = [
-                int(order_id)
-                for order_id in pending_df["PURCHASE_ORDER_ID"]
-            ]
+        with st.form("purchase_receiving_form"):
 
-            with st.form("purchase_receiving_form"):
+            selected_order = st.selectbox(
+                "Select Purchase Order",
+                order_options
+            )
 
-                selected_order = st.selectbox(
-                    "Select Purchase Order",
-                    order_options
-                )
+            submitted = st.form_submit_button(
+                "Receive Purchase Order",
+                use_container_width=True
+            )
 
-                receive_submit = st.form_submit_button(
-                    "Receive Purchase Order",
-                    use_container_width=True
-                )
+            if submitted:
 
-                if receive_submit:
+                try:
 
-                    try:
-                        lines_processed = receive_purchase(
-                            selected_order
-                        )
+                    lines_processed = receive_purchase(
+                        selected_order
+                    )
 
-                        st.success(
-                            f"Purchase order {selected_order} "
-                            f"received successfully. "
-                            f"Lines processed: {lines_processed}"
-                        )
+                    st.success(
+                        f"Purchase order {selected_order} received. "
+                        f"Lines processed: {lines_processed}"
+                    )
 
-                        st.rerun()
+                    st.rerun()
 
-                    except Exception as error:
-                        st.error("Purchase receiving failed.")
-                        st.exception(error)
+                except Exception as error:
+
+                    st.error("Purchase receiving failed.")
+                    st.exception(error)
 
 
-# --------------------------------------------------
-# TAB 4: INVENTORY RECORDS
-# --------------------------------------------------
+# ==================================================
+# 12. INVENTORY RECORDS PAGE
+# ==================================================
 
-with tab4:
+elif page == "Inventory Records":
 
-    st.subheader("Inventory Records")
+    st.markdown(
+        '<div class="section-heading">Inventory Management</div>',
+        unsafe_allow_html=True
+    )
 
-    st.write("Search and view available inventory items.")
+    st.write(
+        "Search and review your available cafe inventory."
+    )
 
     if inventory_df.empty:
 
@@ -507,8 +717,8 @@ with tab4:
     else:
 
         search_text = st.text_input(
-            "Search Inventory",
-            placeholder="Enter an item name"
+            "Search Inventory Items",
+            placeholder="Search by item name..."
         )
 
         filtered_df = inventory_df.copy()
@@ -532,18 +742,23 @@ with tab4:
         )
 
         st.caption(
-            f"Displaying {len(filtered_df)} of "
-            f"{total_inventory} inventory items."
+            f"Showing {len(filtered_df)} of {total_inventory} records."
         )
 
 
-# --------------------------------------------------
-# FOOTER
-# --------------------------------------------------
+# ==================================================
+# 13. FOOTER
+# ==================================================
 
 st.divider()
 
-st.caption(
-    "BeanTrack | Smart Cafe Operations and Inventory "
-    "Management System | Oracle Database"
-)
+st.markdown("""
+<div style="text-align:center;padding:12px;">
+    <p style="color:#8A766A;font-size:12px;">
+        ☕ BeanTrack | Smart Cafe Operations and Inventory Management
+    </p>
+    <p style="color:#A18E82;font-size:11px;">
+        Powered by Python Streamlit and Oracle Database 21c
+    </p>
+</div>
+""", unsafe_allow_html=True)
