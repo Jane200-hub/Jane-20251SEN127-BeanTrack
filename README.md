@@ -18,19 +18,19 @@
 
 ---
 
-## 1. Project Overview
+##  Project Overview
 
 BeanTrack is a Smart Cafe Operations and Inventory Management System developed using Oracle Database 21c, PL/SQL and Python Streamlit.
 
 The project addresses challenges associated with manually managing cafe inventory, purchases, suppliers, stock movements and waste. It provides a centralized database and an interactive application to help cafe operators manage inventory, monitor stock levels, record operational activities and make better decisions.
 
-## 2. Problem Statement
+## 1. Problem Statement
 
 Small cafes need to monitor ingredients, supplies, purchases and stock movements regularly. When these activities are managed manually or through separate records, it becomes difficult to identify shortages, monitor waste, track purchases and maintain accurate inventory information.
 
 BeanTrack provides a centralized database system with PL/SQL business logic and a Streamlit interface to improve inventory monitoring and operational record management.
 
-## 3. Project Objectives
+## 2. Project Objectives
 
 The main objectives are to:
 
@@ -42,6 +42,22 @@ The main objectives are to:
 6. Identify items that have reached their reorder levels.
 7. Apply database rules and audit important inventory operations.
 8. Provide operational information through an interactive dashboard.
+
+## 3.Phase I – Business Process Modeling
+
+
+The selected business process for this reference is Cafe Inventory Management and Replenishment.
+
+It describes how a cafe checks inventory, identifies shortages, prepares purchase requests, receives deliveries and updates stock records.
+
+The process involves a cafe manager, inventory officer, supplier, receiving staff and database system.
+
+**Modeling tool:** draw.io
+
+found on:
+
+[Phase I – Business Process Modeling Reference](docs/business_process_reference.md and phasei.drawio.png)
+
 
 ## 4. Dataset and Data Source
 
@@ -220,6 +236,7 @@ BeanTrack follows eight main stages from the original data source to the final a
 | Stage | Phase | Description |
 |---|---|---|
 | Data source | 0 and II | Obtain and examine the public dataset. |
+|Business Process| I| understand and describe a real business process.|
 | Quality checks and design | II | Examine data quality, document limitations, normalize data and prepare the ERD and data dictionary. |
 | Database | III | Create the Oracle PDB, administrator environment and tablespaces. |
 | Cleaning and loading | IV | Transform and load available data into relational tables. |
@@ -327,21 +344,6 @@ The repository is organized into the following main folders:
 | `trace/` | SQL Trace and TKPROF reports |
 | `streamlit_app/` | Local Streamlit application setup |
 
-## 14. Phase I – Business Process Modeling
-
-**Academic status: Retrospective reference only. This section is not an assessed Phase I submission.**
-
-The selected business process for this reference is Cafe Inventory Management and Replenishment.
-
-It describes how a cafe checks inventory, identifies shortages, prepares purchase requests, receives deliveries and updates stock records.
-
-The process involves a cafe manager, inventory officer, supplier, receiving staff and database system.
-
-**Modeling tool:** 
-
-A retrospective learning reference is available at:
-
-[Phase I – Business Process Modeling Reference](docs/business_process_reference.md)
 
 ## 15. Final Presentation
 
