@@ -1,109 +1,218 @@
 # BeanTrack: Smart Cafe Operations and Inventory Management System
 
-## Student Information
-- **Student name:** Kacyeye Igihozo Jane
+## 1. Student Information
+
+- **Student:** Kacyeye Igihozo Jane
 - **Student ID:** 20251SEN127
+- **Group:** B
 - **Course:** INSY 8311 – Database Development with PL/SQL
-- **Project type:** Individual capstone project
+- **Project:** BeanTrack
+- **Database:** Oracle 21c
+- **PDB:** `B_20251SEN127_JANE_BEAN_DB`
 
-## 1. Problem Statement
-Small cafes need to manage daily sales, ingredients, stock levels, suppliers and purchases. When these activities are recorded manually or kept in separate records, it can be difficult to know how much stock is available, which ingredients need replenishment, how much is being wasted and which products are selling well. This can lead to stock shortages, unnecessary purchases, food waste and inaccurate business reports.
+## 2. Project Overview
 
-BeanTrack aims to address this problem by providing a centralized cafe operations system using Oracle Database and PL/SQL.
+BeanTrack is a cafe operations and inventory management system developed using Oracle Database and PL/SQL. It supports the management of menu products, ingredient inventory, suppliers, purchase orders, stock movements and waste records.
 
-## 2. Project Objectives
-The objectives of BeanTrack are to:
-1. Record and manage cafe sales and the items sold.
-2. Maintain records of menu products and the ingredients used to prepare them.
-3. Track ingredient stock levels and stock movements.
-4. Manage supplier information and purchase orders.
-5. Update ingredient stock when purchases are received and when sales are processed.
-6. Record damaged, expired or wasted ingredients.
-7. Produce useful reports on sales, inventory, purchasing and waste.
-8. Identify low-stock items that may need replenishment.
+The project addresses challenges that cafes experience when managing stock and operational records manually. It provides a centralized database, programmed business rules, auditing and an interactive Streamlit application.
 
-## 3. Data Source
-The planned primary sales dataset is:
+## 3. Objectives
 
-**Engel, M. M., Gaol, F. L., Kurniawan, A., & Budiharto, W. (2026). _Anonymous Transactional Dataset_ (Version 2) [Data set]. Mendeley Data.**
+- Organize cafe products and ingredient records.
+- Monitor available inventory and reorder levels.
+- Manage suppliers and purchase orders.
+- Record stock adjustments and waste.
+- Support sales and inventory analysis.
+- Apply database controls and auditing.
+- Provide an interactive application connected to Oracle.
 
-- Dataset: https://data.mendeley.com/datasets/kcgf45y24m/2
+## 4. Dataset and Data Preparation
+
+**Primary dataset:** Anonymous Transactional Dataset (Version 2).
+
+- Authors: Engel, Gaol, Kurniawan and Budiharto (2026).
+- Source: [Mendeley Data](https://data.mendeley.com/datasets/kcgf45y24m/2)
 - DOI: https://doi.org/10.17632/kcgf45y24m.2
-- Licence: CC BY 4.0 (credit must be given to the dataset authors).
-- Reported contents: 53,820 anonymous sales transaction records and product information for 96 products from a real food-and-beverage business operating three outlets in Indonesia.
+- Licence: CC BY 4.0.
+- Products file: 96 rows and 6 columns.
+- Transactions file: 53,820 rows and 11 columns.
 
-The dataset will support the sales and product sections of the project. It does not provide all the ingredient inventory, recipes, supplier, purchase-order and waste information required by BeanTrack. I will therefore seek permission to collect additional anonymized operational records from a participating cafe. Any records created only to test the application will be clearly labelled as synthetic test data and will not be presented as real business data.
+The dataset contains product and transaction information from three outlets. Additional supplier, inventory, recipe, purchase and waste records were created as clearly labelled supplemental demonstration data.
 
-No customer names, phone numbers, payment-card details or other personally identifying information will be collected or included.
+The source data does not provide reliable individual item quantities for every sale. Therefore, the `SALE_ITEMS` table remains empty. Automatic recipe-based ingredient deduction from sales is a future enhancement.
 
-## 4. Planned Innovation
-The proposed innovation is a **live cafe management dashboard** connected to the Oracle database. It is planned using Python Streamlit and an Oracle database connection.
+See `data/dataset_card.md` for dataset documentation.
 
-The dashboard is intended to:
-- Display daily sales and sales summaries.
-- Show best-selling menu items.
-- Display current ingredient stock levels.
-- Highlight ingredients that are running low.
-- Show supplier and purchase-order information.
-- Summarize recorded food waste.
+## 5. Business Process and Database Design
 
-The dashboard will call PL/SQL procedures for supported operations. For example, when a sale is recorded, the database will validate ingredient availability, save the sale and update the relevant stock records. The database—not just the dashboard—will enforce the business rules.
+The project includes business process modelling, relational database design and normalization.
 
-## 5. Planned Database Tables
+- Business process modelling: Phase I diagrams and documentation.
+- Database design: Entity relationships and data dictionary.
+- Database: Oracle 21c Pluggable Database.
+- Tables: 13 main operational tables.
 
-| Table | Purpose |
-|---|---|
-| `PRODUCT_CATEGORIES` | Stores menu product categories. |
-| `MENU_ITEMS` | Stores cafe products, descriptions and selling prices. |
-| `INVENTORY_ITEMS` | Stores ingredients and their stock information. |
-| `SUPPLIERS` | Stores supplier details. |
-| `SUPPLIER_ITEMS` | Links suppliers to the ingredients they provide. |
-| `PURCHASE_ORDERS` | Stores orders placed with suppliers. |
-| `PURCHASE_ORDER_LINES` | Stores the ingredients and quantities in each purchase order. |
-| `RECIPES` | Links menu items to the ingredients and quantities required to prepare them. |
-| `SALES` | Stores sale transaction details. |
-| `SALE_ITEMS` | Stores the menu items and quantities included in each sale. |
-| `STOCK_MOVEMENTS` | Records stock received, used or adjusted. |
-| `WASTE_RECORDS` | Records wasted, expired or damaged ingredients. |
+The database includes product categories, menu items, inventory, recipes, sales, sale items, stock movements, suppliers, supplier items, purchase orders, purchase order lines, waste records and outlets.
 
-The final table structures and relationships will be refined during the database-design phase.
+See the database design and documentation folders for supporting materials.
 
-## 6. Planned PL/SQL Features
-The project is expected to demonstrate:
-- **Stored procedures:** record sales, receive supplier purchases and record waste.
-- **Stored functions:** calculate daily revenue, stock value and reorder quantities.
-- **Packages:** group related cafe operations into a package such as `PKG_CAFE_OPERATIONS`.
-- **Explicit cursors:** retrieve and process sales summaries or best-selling menu items.
-- **Triggers:** maintain an audit trail when inventory records change.
-- **Exception handling:** handle insufficient stock, invalid quantities and other transaction errors.
-- **Collections and records:** store and process groups of related transaction data.
-- **`BULK COLLECT` and `FORALL`:** retrieve and process multiple records efficiently.
-- **Bulk DML error handling:** identify individual failures during batch operations.
+## 6. Database Setup and Execution
 
-## 7. Project Folder Structure
-```text
-beanTrack/
-├── README.md
-├── docs/
-│   ├── research/
-│   │   └── research_log.md
-│   ├── proposal/
-│   └── presentation/
-└── data/
-    ├── raw/
-    └── cleaned/
+**Database environment**
+
+- Oracle Database 21c
+- PDB: `B_20251SEN127_JANE_BEAN_DB`
+- Service: `b_20251sen127_jane_bean_db`
+- Main schema: `JANE_ADMIN`
+
+Connect using SQL*Plus:
+
+```sql
+CONNECT JANE_ADMIN@//localhost:1521/b_20251sen127_jane_bean_db
 ```
-Additional folders for database scripts, testing and the dashboard will be added in later project phases.
 
-## 8. References
-1. Engel, M. M., Gaol, F. L., Kurniawan, A., & Budiharto, W. (2026). _Anonymous Transactional Dataset_ (Version 2) [Data set]. Mendeley Data. https://doi.org/10.17632/kcgf45y24m.2
-2. Engel, M. M., Gaol, F. L., Kurniawan, A., & Budiharto, W. (2026). Anonymous transactional dataset in a local food and beverages (F&B) micro-small-medium enterprise (MSME) for recommender systems. _Data in Brief, 65_, 112519. https://doi.org/10.1016/j.dib.2026.112519
-3. Ramadhan, A. N., & Simatupang, T. M. (2012). Determining inventory management policy for perishable materials in Roemah Keboen Restaurant. _Procedia - Social and Behavioral Sciences, 65_, 992–999. https://doi.org/10.1016/j.sbspro.2012.11.232
-4. Salas Puente, M. F., Vera, C., & Campoverde, R. (2026). Inventory optimization and working capital efficiency in a small-scale restaurant: An applied ABC–JIT case study. _LACCEI, 1_(14). https://doi.org/10.18687/LACCEI2026.1.1.2600
-5. United Nations Environment Programme. (2024). _Food Waste Index Report 2024: Think eat save—Tracking progress to halve global food waste_. https://wedocs.unep.org/handle/20.500.11822/45230
-6. Food and Agriculture Organization of the United Nations. (n.d.). _Food Loss and Waste Database_. https://www.fao.org/datalab/filling-data-gaps/food-loss-and-waste-database/
-7. Square. (n.d.). _Manage ingredient inventory with Square Restaurant Inventory_. Square Support. https://api.squareup.com/help/us/en/article/8610-manage-ingredient-inventory-with-square-restaurant-inventory
-8. Oracle Corporation. (2024). _Oracle Database PL/SQL Language Reference, 21c_ (F31827-07). https://docs.oracle.com/en/database/oracle/oracle-database/21/lnpls/
+Enter the database password when prompted. Do not store passwords in the repository.
+
+**Execution order**
+
+1. Create and configure the Pluggable Database.
+2. Create tablespaces and the project database user.
+3. Create the relational tables and constraints.
+4. Load the prepared dataset and supplemental demonstration records.
+5. Create and execute PL/SQL procedures and functions.
+6. Create packages and analytical queries.
+7. Create auditing, security and restriction objects.
+8. Run the phase tests and verification scripts.
+
+The SQL scripts are organized in `database/`, `plsql/`, `queries/` and `tests/`. Execute scripts from the appropriate folders in dependency order.
+
+## 7. PL/SQL Development
+
+BeanTrack includes:
+
+**Procedures**
+- `PR_ADJUST_STOCK`
+- `PR_RECORD_WASTE`
+- `PR_RECEIVE_PURCHASE`
+- `PR_CHECK_REORDER_ITEMS`
+
+**Functions**
+- `FN_GET_STOCK_STATUS`
+- `FN_GET_SUPPLIER_PRICE`
+- `FN_GET_OUTLET_SALES`
+- `FN_CHECK_STOCK_AVAILABILITY`
+
+**Package**
+- `PKG_BEANTRACK_OPERATIONS`
+
+Analytical SQL includes ranking, running totals, previous-period comparisons and moving averages.
+
+## 8. Auditing and Database Security
+
+The project implements database auditing and operational restrictions.
+
+- Inventory changes are recorded in `INVENTORY_AUDIT_LOG`.
+- Restricted operations are recorded in `BEANTRACK_AUDIT_LOG`.
+- The holiday table supports holiday-based restrictions.
+- A function checks whether an operation is permitted.
+- A compound trigger blocks restricted INSERT, UPDATE and DELETE operations on weekdays and holidays.
+- Autonomous audit logging preserves denied attempts.
+- A restricted database user demonstrates access control.
+- Bind variables are used to protect queries against SQL injection.
+
+Tests confirmed that restricted weekday and holiday operations were denied, permitted weekend operations succeeded, and denied attempts were audited.
+
+## 9. Performance Analysis
+
+SQL Trace and TKPROF were used to examine database operations.
+
+The analysis covers procedure execution, function execution, SQL parsing, execution, fetching and resource statistics.
+
+See:
+- `trace/phase6_trace_report.txt`
+- `trace/phase6_performance_analysis.md`
+
+## 10. Streamlit Innovation
+
+The project includes a Python Streamlit application connected to the Oracle PDB.
+
+**Implemented application features:**
+- Inventory dashboard and stock overview.
+- Stock adjustment through `PR_ADJUST_STOCK`.
+- Waste recording through `PR_RECORD_WASTE`.
+- Purchase receiving through `PR_RECEIVE_PURCHASE`.
+- Low-stock monitoring.
+- Inventory records.
+
+The application uses Python, Streamlit, the Oracle `oracledb` driver and Pandas.
+
+The application calls Oracle PL/SQL procedures rather than implementing database business rules only in Python.
+
+**Run instructions**
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Configure the local `.streamlit/secrets.toml` file with your Oracle connection details. Never commit this file or share database passwords.
+
+Start the application from the `streamlit_app` directory:
+
+```bash
+python -m streamlit run app.py
+```
+
+See `innovation/README.md` for further instructions and screenshots.
+
+## 11. Data Pipeline
+
+The pipeline diagram shows the movement of data from the public dataset through data preparation, Oracle storage, PL/SQL processing and the Streamlit application to final reports.
+
+Diagram: `docs/pipeline/data_pipeline.png`
+
+## 12. Challenges and Limitations
+
+- The original dataset does not contain all operational records needed for inventory and supplier management.
+- Individual sale-item quantities are not reliably available for all transactions.
+- Supplemental demonstration records are distinguished from source data.
+- Automatic recipe-based ingredient deduction from sales is not yet implemented.
+- The application currently focuses on inventory, stock adjustment, waste and purchase receiving.
+
+## 13. Future Improvements
+
+- Implement sales recording through the application.
+- Implement automatic ingredient deduction using validated recipe quantities.
+- Add more detailed sales and purchasing dashboards.
+- Add user roles for different cafe employees.
+- Improve forecasting and inventory replenishment recommendations.
+- Add Power BI reporting.
+
+## 14. Project Evidence and Documentation
+
+- `data/` – Dataset and data documentation.
+- `database/` – Database setup and structure.
+- `plsql/` – Procedures, functions, packages and triggers.
+- `queries/` – SQL queries and verification.
+- `tests/` – Testing scripts and results.
+- `trace/` – Performance analysis.
+- `innovation/` – Streamlit application and screenshots.
+- `docs/` – Project reports, pipeline and presentation.
+- `screenshots/` – Project evidence.
+
+## 15. References
+
+Engel, M. M., Gaol, F. L., Kurniawan, A., & Budiharto, W. (2026). *Anonymous Transactional Dataset (Version 2)* [Data set]. Mendeley Data. https://doi.org/10.17632/kcgf45y24m.2
+
+Oracle Corporation. (2024). *Oracle Database PL/SQL Language Reference, 21c*. https://docs.oracle.com/en/database/oracle/oracle-database/21/lnpls/
+
+United Nations Environment Programme. (2024). *Food Waste Index Report 2024*. https://wedocs.unep.org/handle/20.500.11822/45230
+
+Food and Agriculture Organization of the United Nations. (n.d.). *Food Loss and Waste Database*. https://www.fao.org/datalab/filling-data-gaps/food-loss-and-waste-database/
 
 ---
-**Project status:** Phase 0 – research and proposal preparation.
+
+**Project:** BeanTrack – Smart Cafe Operations and Inventory Management System  
+**Student ID:** 20251SEN127  
+**Course:** INSY 8311 – Database Development with PL/SQL
